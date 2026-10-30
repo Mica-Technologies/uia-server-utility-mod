@@ -12,10 +12,12 @@ import com.micatechnologies.minecraft.sum.pocket.SumOneConfig;
 import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraftforge.fml.common.Loader;
 
 /**
- * Catalogue of SUM's bundled HUD style + layout presets, plus the apply machinery that
- * actually mutates HUD fields on the live {@link SumOneConfig} instance.
+ * Catalogue of SUM's bundled HUD style + layout presets (LDIC has a copy for the HUDs that
+ * moved there; the two must keep the same names, order and positions), plus the apply
+ * machinery that actually mutates HUD fields on the live {@link SumOneConfig} instance.
  *
  * <p>The dropdown options declared on {@code SumOneConfig.stylePresetIndex} /
  * {@code SumOneConfig.layoutPresetIndex} MUST stay in sync with the ordering of
@@ -407,7 +409,16 @@ public final class HudPresets {
             float cursor = col.anchorY;
             for (String name : col.hudNames) {
                 Hud hud = hudMap.get(name);
-                if (hud == null) continue;
+                if (hud == null) {
+                    // A HUD LDIC owns now (the general-purpose ones moved there). When LDIC is
+                    // installed it places that row from its own copy of this layout, so leave the
+                    // room it will use instead of stacking the next row on top of it.
+                    if (PARTNER_LOADED) {
+                        float pitch = stylePitch(cfg);
+                        cursor += (col.direction == Direction.UP) ? -pitch : pitch;
+                    }
+                    continue;
+                }
                 setField(hud, "enabled", true);
                 // CRITICAL: reset position size to (0, 0) before re-anchoring. OneConfig
                 // computes stored offsets using the current position.width/height — if
@@ -573,6 +584,19 @@ public final class HudPresets {
             }
         }
         return fallback;
+    }
+
+    /** LDIC shares these layouts and places its HUDs in them; see {@link #applyLayout}. */
+    private static final boolean PARTNER_LOADED = Loader.isModLoaded("ldic");
+
+    /** The row pitch a default text HUD has under the selected style, for a partner's row. */
+    private static float stylePitch(SumOneConfig cfg) {
+        HudStyle s = STYLES[clamp(cfg.stylePresetIndex, STYLES.length)];
+        float box = 12f + 2f;
+        if (s.background) {
+            box += s.paddingY * 2f + (s.border ? s.borderSize * 2f : 0f);
+        }
+        return box * s.scale;
     }
 
     private static int clamp(int idx, int length) {

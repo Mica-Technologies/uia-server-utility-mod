@@ -12,50 +12,17 @@ import cc.polyfrost.oneconfig.config.data.ModType;
 import com.google.gson.GsonBuilder;
 import com.micatechnologies.minecraft.sum.huds.presets.HudPresets;
 import java.lang.reflect.Modifier;
-import com.micatechnologies.minecraft.sum.huds.ActiveEffectsHud;
-import com.micatechnologies.minecraft.sum.huds.ArmourHud;
 import com.micatechnologies.minecraft.sum.huds.BankHud;
 import com.micatechnologies.minecraft.sum.huds.VaultHud;
-import com.micatechnologies.minecraft.sum.huds.BiomeHud;
-import com.micatechnologies.minecraft.sum.huds.BlockAboveHud;
 import com.micatechnologies.minecraft.sum.huds.BorderDistanceHud;
-import com.micatechnologies.minecraft.sum.huds.ClickCounterHud;
-import com.micatechnologies.minecraft.sum.huds.CoordsHud;
-import com.micatechnologies.minecraft.sum.huds.CpsHud;
-import com.micatechnologies.minecraft.sum.huds.CustomTextHud;
-import com.micatechnologies.minecraft.sum.huds.DayCounterHud;
-import com.micatechnologies.minecraft.sum.huds.DirectionHud;
-import com.micatechnologies.minecraft.sum.huds.DurabilityHud;
-import com.micatechnologies.minecraft.sum.huds.FpsHud;
-import com.micatechnologies.minecraft.sum.huds.FtiHud;
-import com.micatechnologies.minecraft.sum.huds.GameModeHud;
-import com.micatechnologies.minecraft.sum.huds.HealthHud;
-import com.micatechnologies.minecraft.sum.huds.HeightLimitHud;
-import com.micatechnologies.minecraft.sum.huds.HungerHud;
 import com.micatechnologies.minecraft.sum.huds.JobsHud;
-import com.micatechnologies.minecraft.sum.huds.LightLevelHud;
-import com.micatechnologies.minecraft.sum.huds.LookingAtBlockHud;
 import com.micatechnologies.minecraft.sum.huds.LoyaltyHud;
-import com.micatechnologies.minecraft.sum.huds.MemoryHud;
 import com.micatechnologies.minecraft.sum.huds.NearestRoamerHud;
 import com.micatechnologies.minecraft.sum.huds.NowPlayingHud;
 import com.micatechnologies.minecraft.sum.huds.PhoneNumberHud;
-import com.micatechnologies.minecraft.sum.huds.PingHud;
-import com.micatechnologies.minecraft.sum.huds.PitchHud;
-import com.micatechnologies.minecraft.sum.huds.PlaceCountHud;
-import com.micatechnologies.minecraft.sum.huds.PlaytimeHud;
 import com.micatechnologies.minecraft.sum.huds.PlotInfoHud;
 import com.micatechnologies.minecraft.sum.huds.PocketTextHud;
-import com.micatechnologies.minecraft.sum.huds.RealLifeDateHud;
-import com.micatechnologies.minecraft.sum.huds.ResourcePackHud;
-import com.micatechnologies.minecraft.sum.huds.SaturationHud;
-import com.micatechnologies.minecraft.sum.huds.ServerIpHud;
-import com.micatechnologies.minecraft.sum.huds.SpeedHud;
-import com.micatechnologies.minecraft.sum.huds.TimeHud;
-import com.micatechnologies.minecraft.sum.huds.TpsHud;
 import com.micatechnologies.minecraft.sum.huds.WalletHud;
-import com.micatechnologies.minecraft.sum.huds.XpHud;
-import com.micatechnologies.minecraft.sum.huds.YawHud;
 
 /**
  * Root OneConfig entry-point for SUM. Owns all client-side preference fields and
@@ -95,101 +62,14 @@ public class SumOneConfig extends Config {
          subcategory = "HUD")
     public PocketHud pocketHud = new PocketHud();
 
-    // Text HUDs, modeled on EvergreenHUD's element catalog. Each is a thin SingleTextHud
-    // subclass that exposes its own per-element knobs (color the title, hide an axis,
-    // etc.) via its own annotated fields — OneConfig auto-surfaces those under the HUD's
-    // settings page so we don't need to wire them here.
-
-    @HUD(name = "Coordinates", category = "HUDs", subcategory = "Information")
-    public CoordsHud coordsHud = new CoordsHud();
-
-    @HUD(name = "FPS", category = "HUDs", subcategory = "Performance")
-    public FpsHud fpsHud = new FpsHud();
-
-    @HUD(name = "Facing Direction", category = "HUDs", subcategory = "Information")
-    public DirectionHud directionHud = new DirectionHud();
-
-    @HUD(name = "Clock", category = "HUDs", subcategory = "Information")
-    public TimeHud timeHud = new TimeHud();
-
-    @HUD(name = "Biome", category = "HUDs", subcategory = "Information")
-    public BiomeHud biomeHud = new BiomeHud();
-
-    @HUD(name = "Day Counter", category = "HUDs", subcategory = "Information")
-    public DayCounterHud dayCounterHud = new DayCounterHud();
-
-    @HUD(name = "Real-Life Date", category = "HUDs", subcategory = "Information")
-    public RealLifeDateHud realLifeDateHud = new RealLifeDateHud();
-
-    @HUD(name = "Server IP", category = "HUDs", subcategory = "Information")
-    public ServerIpHud serverIpHud = new ServerIpHud();
-
-    @HUD(name = "Resource Pack", category = "HUDs", subcategory = "Information")
-    public ResourcePackHud resourcePackHud = new ResourcePackHud();
+    // The general-purpose HUDs (coordinates, FPS, health, clock, custom text, ...) moved to
+    // LDIC, which has them on its own OneConfig page and copies a player's saved layout for
+    // them from this file on its first boot. The HUDs here read SUM's own data, so they stay.
+    // Each is a thin SingleTextHud subclass whose own annotated fields OneConfig surfaces
+    // under the HUD's settings page.
 
     @HUD(name = "Now Playing", category = "HUDs", subcategory = "Information")
     public NowPlayingHud nowPlayingHud = new NowPlayingHud();
-
-    @HUD(name = "Game Mode", category = "HUDs", subcategory = "Information")
-    public GameModeHud gameModeHud = new GameModeHud();
-
-    @HUD(name = "Block Above", category = "HUDs", subcategory = "Information")
-    public BlockAboveHud blockAboveHud = new BlockAboveHud();
-
-    @HUD(name = "Height Limit", category = "HUDs", subcategory = "Information")
-    public HeightLimitHud heightLimitHud = new HeightLimitHud();
-
-    @HUD(name = "Looking-At Block", category = "HUDs", subcategory = "Information")
-    public LookingAtBlockHud lookingAtBlockHud = new LookingAtBlockHud();
-
-    @HUD(name = "Light Level", category = "HUDs", subcategory = "Information")
-    public LightLevelHud lightLevelHud = new LightLevelHud();
-
-    // Player-state HUDs
-
-    @HUD(name = "Pitch", category = "HUDs", subcategory = "Player")
-    public PitchHud pitchHud = new PitchHud();
-
-    @HUD(name = "Yaw", category = "HUDs", subcategory = "Player")
-    public YawHud yawHud = new YawHud();
-
-    @HUD(name = "Speed", category = "HUDs", subcategory = "Player")
-    public SpeedHud speedHud = new SpeedHud();
-
-    @HUD(name = "Saturation", category = "HUDs", subcategory = "Player")
-    public SaturationHud saturationHud = new SaturationHud();
-
-    @HUD(name = "Armor Durability", category = "HUDs", subcategory = "Player")
-    public ArmourHud armourHud = new ArmourHud();
-
-    @HUD(name = "Health", category = "HUDs", subcategory = "Player")
-    public HealthHud healthHud = new HealthHud();
-
-    @HUD(name = "Hunger", category = "HUDs", subcategory = "Player")
-    public HungerHud hungerHud = new HungerHud();
-
-    @HUD(name = "Experience", category = "HUDs", subcategory = "Player")
-    public XpHud xpHud = new XpHud();
-
-    @HUD(name = "Active Effects", category = "HUDs", subcategory = "Player")
-    public ActiveEffectsHud activeEffectsHud = new ActiveEffectsHud();
-
-    @HUD(name = "Tool Durability", category = "HUDs", subcategory = "Player")
-    public DurabilityHud durabilityHud = new DurabilityHud();
-
-    // Performance HUDs
-
-    @HUD(name = "Memory", category = "HUDs", subcategory = "Performance")
-    public MemoryHud memoryHud = new MemoryHud();
-
-    @HUD(name = "Ping", category = "HUDs", subcategory = "Performance")
-    public PingHud pingHud = new PingHud();
-
-    @HUD(name = "TPS", category = "HUDs", subcategory = "Performance")
-    public TpsHud tpsHud = new TpsHud();
-
-    @HUD(name = "Frame Time", category = "HUDs", subcategory = "Performance")
-    public FtiHud ftiHud = new FtiHud();
 
     // SUM-specific HUDs — read from SUM's own subsystems (money capability, phone
     // cloud, pocket inventory, roamer entities, world border). These are the HUDs
@@ -229,62 +109,6 @@ public class SumOneConfig extends Config {
 
     @HUD(name = "Loyalty", category = "HUDs", subcategory = "SUM")
     public LoyaltyHud loyaltyHud = new LoyaltyHud();
-
-    // Counter HUDs — backed by HudStateTracker (registered separately in
-    // SumClientProxy).
-
-    @HUD(name = "CPS", category = "HUDs", subcategory = "Counters")
-    public CpsHud cpsHud = new CpsHud();
-
-    @HUD(name = "Click Counter", category = "HUDs", subcategory = "Counters")
-    public ClickCounterHud clickCounterHud = new ClickCounterHud();
-
-    @HUD(name = "Blocks Placed", category = "HUDs", subcategory = "Counters")
-    public PlaceCountHud placeCountHud = new PlaceCountHud();
-
-    @HUD(name = "Session Playtime", category = "HUDs", subcategory = "Counters")
-    public PlaytimeHud playtimeHud = new PlaytimeHud();
-
-    // Ten fixed custom-text slots. Each is independently positioned, scaled, and
-    // shown/hidden via OneConfig's standard HUD UI; the @Text option on each lets the
-    // user paint whatever string they want — including %placeholder% tokens like
-    // %player%, %x%, %y%, %z%, %dim%, %biome%, %server%, %time%, %realtime%, %date%,
-    // %fps%, %direction%. See TextPlaceholders for the full catalog.
-    //
-    // A fixed-N pattern (rather than the upstream dynamic HudList) keeps the OneConfig
-    // wire-up simple — no custom option type for dynamic-sized lists. With placeholder
-    // substitution, ten slots cover ~all realistic use cases since one slot can render
-    // arbitrarily many live values.
-
-    @HUD(name = "Custom Text 1", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText1 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 2", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText2 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 3", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText3 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 4", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText4 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 5", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText5 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 6", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText6 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 7", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText7 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 8", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText8 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 9", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText9 = new CustomTextHud();
-
-    @HUD(name = "Custom Text 10", category = "HUDs", subcategory = "Custom Text")
-    public CustomTextHud customText10 = new CustomTextHud();
 
     // === Migrated client preferences ===
     // Server-side configuration (roamer walkable blocks, roadrunner multipliers, world
