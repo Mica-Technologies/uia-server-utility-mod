@@ -235,7 +235,8 @@ public class SumOneConfig extends Config {
     @Dropdown(name = "Style Preset", category = "Presets", subcategory = "Style",
         options = {
             "Default", "Minimal Brackets", "Clean Professional", "Stylish Glass",
-            "Compact Light", "Retro Terminal", "Realistic Game HUD", "High Contrast"
+            "Compact Light", "Retro Terminal", "Realistic Game HUD", "High Contrast",
+            "Theme", "Compact Glass", "Compact Pill"
         })
     public int stylePresetIndex = HudPresets.styleIndexOf("Realistic Game HUD");
 
@@ -250,7 +251,7 @@ public class SumOneConfig extends Config {
             "Off (All Hidden)", "Vanilla+", "Survival Essentials", "Speedrunner",
             "PvP Focus", "Builder", "Explorer", "Performance Watcher", "Time Tracker",
             "Minimal Top", "Server Op", "Urban Builder", "City Explorer", "Architect",
-            "Cityscape Photographer", "Explorer 2 (SUM)", "Combat Pro"
+            "Cityscape Photographer", "Explorer 2 (SUM)", "Combat Pro", "Visual Compact"
         })
     public int layoutPresetIndex = HudPresets.layoutIndexOf("Explorer 2 (SUM)");
 
