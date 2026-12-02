@@ -68,8 +68,9 @@ Weather 2 Remastered fork) — NOT this repo.
 | `.command` | `CommandSum`, `CommandBalance`, `CommandPay` |
 | `.economy` | `EconomyBridge` facade, SUM-native money capability, bill items + packet items, bill changer, bills display, phone + debit card item (`ItemAccountAccess`), bills loot injector, EconomyInc migration command logic |
 | `.favorites` | Creative-tab favorites system (`FavoriteKey`, `FavoritesStore`, `CreativeTabFavorites`, `FavoritesClientHandler`, `FavoritesKeybinds`) |
-| `.huds` | ~30 OneConfig HUDs + `TextPlaceholders` helper for `CustomTextHud` |
-| `.huds.presets` | `HudPresets`, `HudStyle`, `HudLayout` (8 styles × 17 layouts) |
+| `.huds` | SUM's 11 OneConfig text HUDs (base `SumTextHud`) + `HudFormat`; the general-purpose HUDs, custom text and placeholders moved to LDIC |
+| `.huds.ldic` | Optional LDIC integration (`LdicCompat`; `LdicHudBridge` is the only class naming LDIC's API) |
+| `.huds.presets` | `HudPresets`, `HudStyle`, `HudLayout` (11 styles × 18 layouts, index-for-index the same as LDIC's) |
 | `.huds.snapshot` | Server→client player-status bridge for SUM-data HUDs (slot 14) |
 | `.jobs` | Job board block + listings + GUI + escrow/accept/complete loop (`PacketOpenJobBoard` snapshot push) |
 | `.loyalty` | Loyalty rewards (milestones + handler) |
@@ -190,29 +191,35 @@ Next free ID: **11**. Note that the plot browser does NOT use a GuiHandler ID
 — it's opened directly via packet→`displayGuiScreen`, since the data lives
 server-side and is pushed via `PacketOpenPlotBrowser`.
 
-### 1.8 HUDs (declared in `SumOneConfig`, ~30 total)
+### 1.8 HUDs (declared in `SumOneConfig`, 12 total)
 
 | Category | Subcategory | HUDs |
 |---|---|---|
-| HUDs | Information | Coords, Facing Direction, Clock, Biome, Day Counter, Real-Life Date, Server IP, Resource Pack, Game Mode, Block Above, Height Limit, Looking-At Block, Light Level |
-| HUDs | Player | Pitch, Yaw, Speed, Saturation, Armor Durability, Health, Hunger, Experience, Active Effects, Tool Durability |
-| HUDs | Performance | FPS, Memory, Ping, TPS, Frame Time |
-| HUDs | SUM | Wallet, Phone Number, Pocket (text), Nearest Roamer, Border Distance, Bank Balance, Plot Info, Jobs Available, Loyalty |
-| HUDs | Counters | CPS, Click Counter, Blocks Placed, Session Playtime |
-| HUDs | Custom Text | Custom Text 1 through 10 (10 slots, support `%placeholder%` tokens) |
+| HUDs | Information | Now Playing |
+| HUDs | SUM | Wallet, Phone Number, Pocket (text), Nearest Roamer, Border Distance, Bank Balance, Vault Contents, Plot Info, Jobs Available, Loyalty |
 | Favorites | HUD | Favorites HUD (top 3 favorites preview + `Z:` keybind label) |
 
-Custom-text placeholders: `%player%`, `%x%`, `%y%`, `%z%`, `%dim%`, `%biome%`,
-`%server%`, `%time%` (in-game 24h), `%realtime%` (wall-clock), `%date%`,
-`%fps%`, `%direction%` (N/E/S/W). Unknown tokens left intact so typos are
-visible.
+The general-purpose HUDs (coordinates, facing, clock, biome, health, food, armour, effects,
+durability, FPS, frame time, TPS, memory, ping, the counters), the ten custom-text slots and
+their `%placeholder%` tokens now live in **LDIC** (Limitless Development: Immersive Client),
+which copies a player's saved positions and options for them from `sum.json` on its first
+start; test them there. SUM loads after LDIC (`after:ldic`) so that copy happens before SUM
+rewrites `sum.json`.
+
+With LDIC 2026.12.02+1 or newer (API version 3) installed, SUM's HUDs (all 12) move clear of HUD
+areas other mods reserve (the planuia-mod minimap, say), placed together with LDIC's own HUDs,
+and under the Theme style follow LDIC's menu theme. Without LDIC they behave as before.
 
 ### 1.9 OneConfig presets
 
 | Type | Count | Default |
 |---|---|---|
-| Style presets | 8 | Default, Minimal Brackets, Clean Professional, Stylish Glass, Compact Light, Retro Terminal, Realistic Game HUD, High Contrast |
-| Layout presets | 17 | Off, Vanilla+, Survival Essentials, Speedrunner, PvP Focus, Builder, Explorer, Performance Watcher, Time Tracker, Minimal Top, Server Op, Urban Builder, City Explorer, Architect, Cityscape Photographer, Explorer 2 (SUM) **← modpack default**, Combat Pro |
+| Style presets | 11 | Default, Minimal Brackets, Clean Professional, Stylish Glass, Compact Light, Retro Terminal, Realistic Game HUD **← modpack default**, High Contrast, Theme (LDIC's menu-theme colours when LDIC is installed), Compact Glass, Compact Pill |
+| Layout presets | 18 | Off, Vanilla+, Survival Essentials, Speedrunner, PvP Focus, Builder, Explorer, Performance Watcher, Time Tracker, Minimal Top, Server Op, Urban Builder, City Explorer, Architect, Cityscape Photographer, Explorer 2 (SUM) **← modpack default**, Combat Pro, Visual Compact |
+
+The layouts also name the HUDs that moved to LDIC; LDIC has the same lists and places those
+rows itself. With LDIC installed SUM leaves room for them in each column; without it SUM's rows
+close up.
 
 Apply via OneConfig → SUM → Presets → Style/Layout dropdown → Apply button.
 `HudPresets.applyStyle` auto-reflows the current layout afterward so a style
@@ -464,7 +471,8 @@ Original core (still green):
       loyalty `minutes=type:value`, **roadrunner `block=multiplier`** (new)
 - [x] **Bill loot invariants** (`BillsLootInjectorTest`, 6) · **bill tables**
       (`BillsTest`, 7 — +withdraw-subset + registry-alignment)
-- [x] **Custom-text placeholders** (`TextPlaceholdersTest`, 11) · **desk-phone
+- [x] **Custom-text placeholders** (`TextPlaceholdersTest`, 11; moved to LDIC with the
+      custom-text HUDs) · **desk-phone
       exchange** (`DeskPhoneExchangeTest`, 4) · **border model**
       (`BorderEntryTest`, 2) · **sleep-vote math** (`SleepVoteMathTest`, 7 —
       +`ticksUntilMorning`)
@@ -717,6 +725,12 @@ Verified during the 2026-05-17/18 HUD sprint:
 | Dev-mode mixin loading via `SumCoreMod` | ✅ |
 
 #### New — Task 15: Custom-text placeholders + slot bump (untested)
+
+> **Moved to LDIC.** The custom-text HUDs, their placeholders and the slot
+> fields (`customText1` … `customText10`) are LDIC's now; LDIC copies them
+> from `sum.json` on its first start. Run these checks against LDIC's
+> OneConfig page (LDIC mod card → HUDs → Custom Text), and its `ldic.json`
+> instead of `sum.json`. Kept here for the history.
 
 Setup: R-Shift → OneConfig → SUM mod card → HUDs → Custom Text →
 Custom Text 1.
@@ -1129,6 +1143,11 @@ these still work since the changes could have shaken them loose:
 - [ ] All other slots 4–14 packets still flow without errors
 
 ### After Task 15 (custom-text slot bump 5→10 + placeholders)
+
+> **Moved to LDIC** with the custom-text HUDs and the layouts' general-purpose
+> rows: check these against LDIC's `ldic.json` and LDIC's copy of the layouts.
+> For SUM, check instead that applying each layout places SUM's own HUDs and,
+> with LDIC installed, leaves room for LDIC's rows in each column.
 
 - [ ] OneConfig `sum.json` from a session BEFORE the bump loads cleanly
       with the 5 new fields auto-defaulted (no NPE, no StackOverflow)
