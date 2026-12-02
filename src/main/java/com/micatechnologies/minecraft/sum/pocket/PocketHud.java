@@ -5,6 +5,7 @@ import cc.polyfrost.oneconfig.libs.universal.UMatrixStack;
 import com.micatechnologies.minecraft.sum.favorites.FavoriteKey;
 import com.micatechnologies.minecraft.sum.favorites.FavoritesClientHandler;
 import com.micatechnologies.minecraft.sum.favorites.FavoritesStore;
+import com.micatechnologies.minecraft.sum.huds.ldic.LdicCompat;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -58,8 +59,38 @@ public class PocketHud extends BasicHud {
             new cc.polyfrost.oneconfig.config.core.OneColor(0, 0, 0));
     }
 
+    /** This frame's offset clear of HUD areas other mods reserve ({@link LdicCompat}); never saved. */
+    private transient float nudgeX;
+    private transient float nudgeY;
+
+    /**
+     * Asks LDIC (API 3+, when installed) where to draw this frame, the same way SUM's text HUDs
+     * do ({@link com.micatechnologies.minecraft.sum.huds.SumTextHud}); never on the Edit HUD screen.
+     */
+    @Override
+    public void drawAll(UMatrixStack matrices, boolean example) {
+        nudgeX = 0;
+        nudgeY = 0;
+        if (!example && LdicCompat.available() && shouldShow()) {
+            float[] o = LdicCompat.place("sum:favorites", position.getX(), position.getY(),
+                position.getWidth(), position.getHeight());
+            if (o != null) {
+                nudgeX = o[0];
+                nudgeY = o[1];
+            }
+        }
+        super.drawAll(matrices, example);
+    }
+
+    @Override
+    protected void drawBackground(float x, float y, float width, float height, float scale) {
+        super.drawBackground(x + nudgeX, y + nudgeY, width, height, scale);
+    }
+
     @Override
     protected void draw(UMatrixStack matrices, float x, float y, float scale, boolean example) {
+        x += nudgeX;
+        y += nudgeY;
         Minecraft mc = Minecraft.getMinecraft();
 
         // Snapshot once per frame; the store can mutate from key events.

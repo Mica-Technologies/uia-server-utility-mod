@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.sum.huds;
 
 import cc.polyfrost.oneconfig.config.annotations.Slider;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.roamer.EntityRoamer;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -18,7 +17,7 @@ import net.minecraft.util.math.AxisAlignedBB;
  * it up for a crowd-aware HUD, or shrink it down on busy public servers to keep
  * the readout focused on the local room.</p>
  */
-public class NearestRoamerHud extends SingleTextHud {
+public class NearestRoamerHud extends SumTextHud {
 
     @Slider(name = "Scan radius (blocks)", min = 4, max = 64, step = 1)
     public int radius = 16;
@@ -55,5 +54,10 @@ public class NearestRoamerHud extends SingleTextHud {
             name = closest.getRole().getId();
         }
         return name + " " + (int) Math.round(Math.sqrt(closestDistSq)) + "m";
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:nearest_roamer";
     }
 }

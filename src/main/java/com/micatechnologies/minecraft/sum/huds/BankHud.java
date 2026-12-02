@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusSnapshot;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
 
@@ -14,7 +13,7 @@ import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
  *
  * <p>Not to be confused with {@link VaultHud}, which counts bills stored in safe-deposit boxes.
  */
-public class BankHud extends SingleTextHud {
+public class BankHud extends SumTextHud {
 
     public BankHud() {
         super("Bank", false, 5, 5);
@@ -26,5 +25,10 @@ public class BankHud extends SingleTextHud {
         PlayerStatusSnapshot snap = PlayerStatusTracker.latest;
         if (snap == null || Double.isNaN(snap.bankBalance)) return "—";
         return String.format("$%,.2f", snap.bankBalance);
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:bank";
     }
 }

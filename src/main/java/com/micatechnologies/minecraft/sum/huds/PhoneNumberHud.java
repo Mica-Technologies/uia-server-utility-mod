@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.phone.GuiSumPhone;
 import com.micatechnologies.minecraft.sum.phone.cloud.PhoneCloudData;
 
@@ -13,7 +12,7 @@ import com.micatechnologies.minecraft.sum.phone.cloud.PhoneCloudData;
  * <p>Falls back to "—" until the first cloud snapshot arrives — typical latency
  * is one server round-trip after spawn.</p>
  */
-public class PhoneNumberHud extends SingleTextHud {
+public class PhoneNumberHud extends SumTextHud {
 
     public PhoneNumberHud() {
         super("Phone", false, 5, 5);
@@ -27,5 +26,10 @@ public class PhoneNumberHud extends SingleTextHud {
             return "—";
         }
         return cloud.phoneNumber;
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:phone_number";
     }
 }

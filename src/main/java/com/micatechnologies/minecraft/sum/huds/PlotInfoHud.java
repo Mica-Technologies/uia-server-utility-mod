@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.sum.huds;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusSnapshot;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
 
@@ -14,7 +13,7 @@ import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
  * be clever about overlapping plots; the snapshot picks whichever plot is
  * returned first by {@code getPlotsContaining()}.</p>
  */
-public class PlotInfoHud extends SingleTextHud {
+public class PlotInfoHud extends SumTextHud {
 
     /** Append the plot owner in parens after the name. */
     @Switch(name = "Show owner")
@@ -30,5 +29,10 @@ public class PlotInfoHud extends SingleTextHud {
         PlayerStatusSnapshot snap = PlayerStatusTracker.latest;
         if (snap == null || snap.plotName.isEmpty()) return "—";
         return HudFormat.plotInfo(snap.plotName, snap.plotOwner, showOwner);
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:plot_info";
     }
 }

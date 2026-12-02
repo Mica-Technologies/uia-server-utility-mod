@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusSnapshot;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
 
@@ -10,7 +9,7 @@ import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
  * fine — this HUD is for "is it worth walking to a job board" awareness, not
  * for rapid claim races.
  */
-public class JobsHud extends SingleTextHud {
+public class JobsHud extends SumTextHud {
 
     public JobsHud() {
         super("Jobs", false, 5, 5);
@@ -22,5 +21,10 @@ public class JobsHud extends SingleTextHud {
         PlayerStatusSnapshot snap = PlayerStatusTracker.latest;
         if (snap == null) return "—";
         return snap.jobsAvailable + " open";
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:jobs";
     }
 }

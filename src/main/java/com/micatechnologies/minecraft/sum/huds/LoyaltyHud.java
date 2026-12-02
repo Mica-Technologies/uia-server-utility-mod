@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusSnapshot;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
 
@@ -14,7 +13,7 @@ import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
  * <p>Formats as "12m / 30m" (current minutes / next-milestone minutes) for
  * legibility — raw tick counts get unwieldy fast.</p>
  */
-public class LoyaltyHud extends SingleTextHud {
+public class LoyaltyHud extends SumTextHud {
 
     public LoyaltyHud() {
         super("Loyalty", false, 5, 5);
@@ -26,5 +25,10 @@ public class LoyaltyHud extends SingleTextHud {
         PlayerStatusSnapshot snap = PlayerStatusTracker.latest;
         if (snap == null) return "—";
         return HudFormat.loyalty(snap.loyaltyTicks, snap.nextMilestoneTicks);
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:loyalty";
     }
 }

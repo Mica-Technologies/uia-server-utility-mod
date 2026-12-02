@@ -1,7 +1,6 @@
 package com.micatechnologies.minecraft.sum.huds;
 
 import cc.polyfrost.oneconfig.config.annotations.Switch;
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.music.NowPlayingTracker;
 
 /**
@@ -11,7 +10,7 @@ import com.micatechnologies.minecraft.sum.music.NowPlayingTracker;
  * element hides itself entirely while nothing is playing instead of parking an empty
  * box on screen.
  */
-public class NowPlayingHud extends SingleTextHud {
+public class NowPlayingHud extends SumTextHud {
 
     @Switch(name = "Hide When Nothing Playing")
     public boolean hideWhenSilent = true;
@@ -38,5 +37,10 @@ public class NowPlayingHud extends SingleTextHud {
             return false;
         }
         return super.shouldShow();
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:now_playing";
     }
 }

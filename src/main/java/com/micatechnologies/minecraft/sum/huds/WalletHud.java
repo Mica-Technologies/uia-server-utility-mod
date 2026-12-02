@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.economy.WalletService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,7 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
  *
  * <p>This is spending money. Savings held in a bank account are shown by {@link BankHud}.
  */
-public class WalletHud extends SingleTextHud {
+public class WalletHud extends SumTextHud {
 
     public WalletHud() {
         super("Wallet", false, 5, 5);
@@ -29,5 +28,10 @@ public class WalletHud extends SingleTextHud {
         double total = WalletService.getTotal(p);
         if (Double.isNaN(total)) return "—";
         return String.format("$%,.2f", total);
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:wallet";
     }
 }

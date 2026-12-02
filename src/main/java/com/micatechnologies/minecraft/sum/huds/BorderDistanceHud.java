@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.SumConfig;
 import com.micatechnologies.minecraft.sum.border.BorderEntry;
 import net.minecraft.client.Minecraft;
@@ -15,7 +14,7 @@ import net.minecraft.entity.player.EntityPlayer;
  * usually distributed with the modpack and matches the server, but technically
  * may drift if a server admin changes border config without updating clients.</p>
  */
-public class BorderDistanceHud extends SingleTextHud {
+public class BorderDistanceHud extends SumTextHud {
 
     public BorderDistanceHud() {
         super("Border", false, 5, 5);
@@ -34,5 +33,10 @@ public class BorderDistanceHud extends SingleTextHud {
         // Border is a square AABB centered at origin. Distance to the nearest
         // edge is radius - max(|x|, |z|) — positive inside, negative outside.
         return Long.toString(HudFormat.borderDistance(border.getRadius(), p.posX, p.posZ));
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:border_distance";
     }
 }

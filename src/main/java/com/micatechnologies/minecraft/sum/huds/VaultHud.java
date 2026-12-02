@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusSnapshot;
 import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
 
@@ -15,7 +14,7 @@ import com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker;
  * <p>Reads from the snapshot cache pushed by {@link PlayerStatusTracker}, so the value lags reality
  * by up to one snapshot interval (2 s) but costs nothing per render frame.
  */
-public class VaultHud extends SingleTextHud {
+public class VaultHud extends SumTextHud {
 
     public VaultHud() {
         super("Vault", false, 5, 5);
@@ -27,5 +26,10 @@ public class VaultHud extends SingleTextHud {
         PlayerStatusSnapshot snap = PlayerStatusTracker.latest;
         if (snap == null) return "—";
         return String.format("$%,d", snap.vaultBillValue);
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:vault";
     }
 }

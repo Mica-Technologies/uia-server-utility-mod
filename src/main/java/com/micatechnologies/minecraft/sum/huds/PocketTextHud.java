@@ -1,6 +1,5 @@
 package com.micatechnologies.minecraft.sum.huds;
 
-import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import com.micatechnologies.minecraft.sum.pocket.PocketInventory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,7 +14,7 @@ import net.minecraft.item.ItemStack;
  * <p>Reads from the same client-synced {@link PocketInventory} capability as the
  * graphical PocketHud, so the two stay in lockstep without extra wiring.</p>
  */
-public class PocketTextHud extends SingleTextHud {
+public class PocketTextHud extends SumTextHud {
 
     public PocketTextHud() {
         super("Pocket", false, 5, 5);
@@ -36,5 +35,10 @@ public class PocketTextHud extends SingleTextHud {
             sb.append(stack.getDisplayName());
         }
         return sb.length() == 0 ? "(empty)" : sb.toString();
+    }
+
+    @Override
+    protected String hudId() {
+        return "sum:pocket_text";
     }
 }
