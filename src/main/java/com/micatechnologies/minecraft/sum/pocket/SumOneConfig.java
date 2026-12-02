@@ -11,6 +11,7 @@ import cc.polyfrost.oneconfig.config.data.Mod;
 import cc.polyfrost.oneconfig.config.data.ModType;
 import com.google.gson.GsonBuilder;
 import com.micatechnologies.minecraft.sum.huds.ldic.LdicCompat;
+import com.micatechnologies.minecraft.sum.huds.presets.HudLayouts;
 import com.micatechnologies.minecraft.sum.huds.presets.HudPresets;
 import java.lang.reflect.Modifier;
 import com.micatechnologies.minecraft.sum.huds.BankHud;
@@ -228,8 +229,9 @@ public class SumOneConfig extends Config {
     // static initialiser asserts the lengths match; the per-string ordering you have
     // to keep aligned by hand.
 
-    // The Alto modpack ships SUM with "Realistic Game HUD" style + "Explorer 2 (SUM)"
-    // layout as the out-of-box experience; both presets are auto-applied once on a
+    // The Alto modpack ships SUM with "Realistic Game HUD" style + "Alto Compact"
+    // layout (HudLayouts.FRESH_INSTALL; it was "Explorer 2 (SUM)" until 2026-12) as the
+    // out-of-box experience; both presets are auto-applied once on a
     // true first boot (no saved sum.json) by the constructor below. Defaults are
     // resolved by preset NAME so reordering the catalogs can't silently repoint them.
 
@@ -252,9 +254,10 @@ public class SumOneConfig extends Config {
             "Off (All Hidden)", "Vanilla+", "Survival Essentials", "Speedrunner",
             "PvP Focus", "Builder", "Explorer", "Performance Watcher", "Time Tracker",
             "Minimal Top", "Server Op", "Urban Builder", "City Explorer", "Architect",
-            "Cityscape Photographer", "Explorer 2 (SUM)", "Combat Pro", "Visual Compact"
+            "Cityscape Photographer", "Explorer 2 (SUM)", "Combat Pro", "Visual Compact",
+            "Alto Compact"
         })
-    public int layoutPresetIndex = HudPresets.layoutIndexOf("Explorer 2 (SUM)");
+    public int layoutPresetIndex = HudPresets.layoutIndexOf(HudLayouts.FRESH_INSTALL);
 
     @Button(name = "Apply Layout", text = "Apply", category = "Presets",
         subcategory = "Layout")

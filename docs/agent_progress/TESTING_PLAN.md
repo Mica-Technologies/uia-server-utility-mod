@@ -215,7 +215,12 @@ and under the Theme style follow LDIC's menu theme. Without LDIC they behave as 
 | Type | Count | Default |
 |---|---|---|
 | Style presets | 11 | Default, Minimal Brackets, Clean Professional, Stylish Glass, Compact Light, Retro Terminal, Realistic Game HUD **← modpack default**, High Contrast, Theme (LDIC's menu-theme colours when LDIC is installed), Compact Glass, Compact Pill |
-| Layout presets | 18 | Off, Vanilla+, Survival Essentials, Speedrunner, PvP Focus, Builder, Explorer, Performance Watcher, Time Tracker, Minimal Top, Server Op, Urban Builder, City Explorer, Architect, Cityscape Photographer, Explorer 2 (SUM) **← modpack default**, Combat Pro, Visual Compact |
+| Layout presets | 19 | Off, Vanilla+, Survival Essentials, Speedrunner, PvP Focus, Builder, Explorer, Performance Watcher, Time Tracker, Minimal Top, Server Op, Urban Builder, City Explorer, Architect, Cityscape Photographer, Explorer 2 (SUM) (default until 2026-12), Combat Pro, Visual Compact, Alto Compact **← modpack default** |
+
+Alto Compact shows the same HUDs as Explorer 2 in tighter groups, several per row (Wallet · Bank,
+Phone · Jobs · Loyalty, then Pocket and the favourites row, top right from y 20), and leaves the
+lower-right corner free for a minimap. Only new installs get it; existing players keep their saved
+layout.
 
 The layouts also name the HUDs that moved to LDIC; LDIC has the same lists and places those
 rows itself. With LDIC installed SUM leaves room for them in each column; without it SUM's rows
@@ -717,7 +722,8 @@ Verified during the 2026-05-17/18 HUD sprint:
 | 7 vanilla-gap HUDs (Health/Hunger/XP/Effects/Durability/Light/LookingAt) | ✅ |
 | 5 client-side SUM HUDs (Wallet/Phone/PocketText/NearestRoamer/BorderDistance) | ✅ |
 | Snapshot bridge → 4 server-data HUDs populate within 2s of spawn | ✅ |
-| Explorer 2 (SUM) layout — modpack default | ✅ |
+| Explorer 2 (SUM) layout — modpack default (until Alto Compact) | ✅ |
+| Alto Compact layout — modpack default for new installs (with and without LDIC) | ⬜ |
 | Favorites tab auto-jump on creative open | ✅ |
 | Favorites HUD scales correctly at 0.4× (Realistic Game HUD style) | ✅ |
 | HUD title double-colon fix | ✅ |

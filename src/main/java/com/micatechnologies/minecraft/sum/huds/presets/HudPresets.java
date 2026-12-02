@@ -7,8 +7,6 @@ import cc.polyfrost.oneconfig.hud.Hud;
 import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import cc.polyfrost.oneconfig.hud.TextHud;
 import com.micatechnologies.minecraft.sum.huds.ldic.LdicCompat;
-import com.micatechnologies.minecraft.sum.huds.presets.HudLayout.Column;
-import com.micatechnologies.minecraft.sum.huds.presets.HudLayout.Direction;
 import com.micatechnologies.minecraft.sum.pocket.SumOneConfig;
 import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
@@ -32,8 +30,8 @@ import net.minecraftforge.fml.common.Loader;
  * because a preset apply is a once-per-click action, not a per-frame hot path.</p>
  *
  * <p>Layouts are responsive to whatever style is currently active: each column's row
- * pitch is computed per-HUD from the live scale + padding + border via
- * {@link #computeRowPitch}. {@link #applyStyle} also re-runs the current layout at
+ * pitch (and the step between HUDs side by side) is computed per-HUD from the live scale +
+ * padding + border by {@link LayoutPlanner}. {@link #applyStyle} also re-runs the current layout at
  * the end (when one is selected) so changing the style instantly reflows spacing
  * without the user having to click Apply Layout a second time.</p>
  */
@@ -206,212 +204,18 @@ public final class HudPresets {
 
     /** Index of {@code name} in {@link #LAYOUT_NAMES}, or 0 (Off) if missing. */
     public static int layoutIndexOf(String name) {
-        for (int i = 0; i < LAYOUT_NAMES.length; i++) {
-            if (LAYOUT_NAMES[i].equals(name)) {
-                return i;
-            }
-        }
-        return 0;
+        return HudLayouts.indexOf(name);
     }
 
     // -----------------------------------------------------------------------------
     // Layouts
     // -----------------------------------------------------------------------------
 
-    /** Names shown in the {@code SumOneConfig.layoutPresetIndex} dropdown, in order. */
-    public static final String[] LAYOUT_NAMES = {
-        "Off (All Hidden)",
-        "Vanilla+",
-        "Survival Essentials",
-        "Speedrunner",
-        "PvP Focus",
-        "Builder",
-        "Explorer",
-        "Performance Watcher",
-        "Time Tracker",
-        "Minimal Top",
-        "Server Op",
-        "Urban Builder",
-        "City Explorer",
-        "Architect",
-        "Cityscape Photographer",
-        "Explorer 2 (SUM)",
-        "Combat Pro",
-        "Visual Compact"
-    };
+    /** Names shown in the {@code SumOneConfig.layoutPresetIndex} dropdown, in order (see {@link HudLayouts}). */
+    public static final String[] LAYOUT_NAMES = HudLayouts.NAMES;
 
-    /** Coordinates are in 1080p reference space; OneConfig anchors by thirds at apply. */
-    public static final HudLayout[] LAYOUTS = {
-        // Off — everything hidden. Useful as a one-click reset.
-        HudLayout.builder("Off (All Hidden)").build(),
-
-        // Vanilla+ — coords + FPS, top-left.
-        HudLayout.builder("Vanilla+")
-            .column(0f, 1f, Direction.DOWN, "coordsHud", "fpsHud")
-            .build(),
-
-        // Survival Essentials — left column with the always-relevant survival info,
-        // now expanded to include the vanilla-gap HUDs (Health, Hunger, XP, Effects).
-        HudLayout.builder("Survival Essentials")
-            .column(0f, 1f, Direction.DOWN,
-                "coordsHud", "biomeHud", "timeHud", "dayCounterHud",
-                "healthHud", "hungerHud", "xpHud", "saturationHud",
-                "armourHud", "activeEffectsHud")
-            .build(),
-
-        // Speedrunner — splits-relevant info distributed for at-a-glance reading.
-        HudLayout.builder("Speedrunner")
-            .place("coordsHud", 960f, 1f)
-            .column(0f, 1f, Direction.DOWN, "timeHud", "playtimeHud")
-            .column(1920f, 1f, Direction.DOWN, "fpsHud", "pingHud")
-            .build(),
-
-        // PvP Focus — combat-relevant info, kept out of the center crosshair. Bottom-
-        // anchored columns extend upward, so the FIRST entry sits flush against the
-        // bottom and the rest stack above it. Health + Effects + Tool added so a PvP
-        // player has every critical combat readout at a glance.
-        HudLayout.builder("PvP Focus")
-            .column(0f, 1077f, Direction.UP,
-                "cpsHud", "saturationHud", "hungerHud", "armourHud",
-                "durabilityHud", "activeEffectsHud", "healthHud")
-            .column(1920f, 1077f, Direction.UP,
-                "directionHud", "fpsHud", "pingHud")
-            .build(),
-
-        // Builder — survival builder focus (block above, height limit for tall builds),
-        // plus light level (mob-spawn checks) and looking-at-block (block ID lookup).
-        HudLayout.builder("Builder")
-            .column(0f, 1f, Direction.DOWN,
-                "coordsHud", "directionHud", "blockAboveHud", "heightLimitHud",
-                "lightLevelHud", "lookingAtBlockHud")
-            .build(),
-
-        // Explorer — matches the user-provided screenshot: coords top-center; speed /
-        // direction / IGT / day stacked bottom-left; playtime / mem / tps / fti / fps
-        // stacked bottom-right. Bottom-anchored UP columns auto-extend upward, so the
-        // 5-row right column reaches higher than the 4-row left column without us
-        // having to math out a separate anchor y for each.
-        HudLayout.builder("Explorer")
-            .place("coordsHud", 960f, 1f)
-            .column(0f, 1077f, Direction.UP,
-                "dayCounterHud", "timeHud", "directionHud", "speedHud", "nowPlayingHud")
-            .column(1920f, 1077f, Direction.UP,
-                "fpsHud", "ftiHud", "tpsHud", "memoryHud", "playtimeHud")
-            .build(),
-
-        // Performance Watcher — diagnostics stack bottom-right, nothing else.
-        HudLayout.builder("Performance Watcher")
-            .column(1920f, 1077f, Direction.UP,
-                "memoryHud", "pingHud", "tpsHud", "ftiHud", "fpsHud")
-            .build(),
-
-        // Time Tracker — clocks and dates in the top-right, for long sessions / streams.
-        HudLayout.builder("Time Tracker")
-            .column(1920f, 1f, Direction.DOWN,
-                "realLifeDateHud", "timeHud", "dayCounterHud", "playtimeHud")
-            .build(),
-
-        // Minimal Top — only what's strictly needed: coords + fps centred at the top.
-        HudLayout.builder("Minimal Top")
-            .place("coordsHud", 900f, 1f)
-            .place("fpsHud", 1100f, 1f)
-            .build(),
-
-        // Server Op — admin-focused: server identity + health up top. Snapshot HUDs
-        // (jobs available, plot info) on the right give an at-a-glance "what's
-        // happening on this server" readout.
-        HudLayout.builder("Server Op")
-            .column(0f, 1f, Direction.DOWN,
-                "serverIpHud", "tpsHud", "pingHud")
-            .column(1920f, 1f, Direction.DOWN,
-                "playtimeHud", "jobsHud", "plotInfoHud")
-            .build(),
-
-        // ---- City/creative-oriented ----
-
-        // Urban Builder — coords centred up top; block above + height limit on the left
-        // for vertical-build reference; date + game mode on the right.
-        HudLayout.builder("Urban Builder")
-            .column(960f, 1f, Direction.DOWN, "coordsHud", "directionHud")
-            .column(0f, 1f, Direction.DOWN, "blockAboveHud", "heightLimitHud")
-            .column(1920f, 1f, Direction.DOWN, "gameModeHud", "realLifeDateHud")
-            .build(),
-
-        // City Explorer — wandering a server city: nav info top-centre, RP info (wallet,
-        // bank, phone, pocket text, nearest roamer, plot) on the left, time + server-ip
-        // + jobs on the right. Heavy on SUM-specific HUDs since the layout's whole
-        // purpose is server-city RP.
-        HudLayout.builder("City Explorer")
-            .place("coordsHud", 870f, 1f)
-            .place("directionHud", 1060f, 1f)
-            .column(0f, 1077f, Direction.UP,
-                "nearestRoamerHud", "plotInfoHud", "pocketTextHud",
-                "phoneNumberHud", "bankBalanceHud", "walletHud",
-                "biomeHud", "timeHud", "dayCounterHud")
-            .column(1920f, 1077f, Direction.UP,
-                "loyaltyHud", "jobsHud", "playtimeHud",
-                "serverIpHud", "borderDistanceHud", "nowPlayingHud")
-            .build(),
-
-        // Architect — precision-build mode. Detailed coords + height limit + block-above
-        // on the left, everything else suppressed so the viewport is uncluttered.
-        // Light level + looking-at-block added for precision-build lookups.
-        HudLayout.builder("Architect")
-            .column(0f, 1f, Direction.DOWN,
-                "coordsHud", "directionHud", "heightLimitHud",
-                "blockAboveHud", "lookingAtBlockHud", "lightLevelHud", "gameModeHud")
-            .build(),
-
-        // Cityscape Photographer — minimal-overlay for screenshots. Just one tiny coord
-        // line bottom-centre and the real-life date top-right; user is expected to pair
-        // this with the Realistic Game HUD style for the smallest possible footprint.
-        HudLayout.builder("Cityscape Photographer")
-            .place("coordsHud", 870f, 1077f)
-            .place("realLifeDateHud", 1920f, 1f)
-            .build(),
-
-        // Explorer 2 (SUM) — the comprehensive city-RP layout, intended as the modpack
-        // default. Bottom corners match the original Explorer (nav left, perf right).
-        // Top-left: vanilla survival info (health/hunger/XP/effects/durability).
-        // Top-center: coords + facing direction. Top-right: SUM-specific HUDs
-        // including the icon-based PocketHud, plus wallet/bank/phone/plot/jobs.
-        HudLayout.builder("Explorer 2 (SUM)")
-            .column(960f, 1f, Direction.DOWN, "coordsHud", "directionHud")
-            .column(0f, 1f, Direction.DOWN,
-                "healthHud", "hungerHud", "xpHud", "activeEffectsHud",
-                "durabilityHud", "plotInfoHud")
-            .column(1920f, 1f, Direction.DOWN,
-                "walletHud", "bankBalanceHud", "phoneNumberHud", "pocketTextHud",
-                "jobsHud", "loyaltyHud", "pocketHud")
-            .column(0f, 1077f, Direction.UP,
-                "dayCounterHud", "timeHud", "biomeHud", "speedHud", "nowPlayingHud")
-            .column(1920f, 1077f, Direction.UP,
-                "fpsHud", "ftiHud", "tpsHud", "memoryHud", "pingHud", "playtimeHud")
-            .build(),
-
-        // Combat Pro — PvP/combat-tuned. Bottom-anchored columns so the eye doesn't
-        // have to drift far from the crosshair: health/effects/durability left,
-        // armour/saturation/cps right, ping/fps top-right for connection-quality
-        // checks during fights.
-        HudLayout.builder("Combat Pro")
-            .column(0f, 1077f, Direction.UP,
-                "activeEffectsHud", "durabilityHud", "armourHud",
-                "hungerHud", "healthHud")
-            .column(1920f, 1077f, Direction.UP,
-                "cpsHud", "saturationHud", "directionHud")
-            .column(1920f, 1f, Direction.DOWN, "pingHud", "fpsHud")
-            .build(),
-
-        // Visual Compact — LDIC's drawn HUDs (compass, vitals, gear, effects, frame-time graph).
-        // SUM owns none of them, so in SUM this layout hides SUM's HUDs; it is listed so the
-        // two mods' preset lists stay index-for-index the same.
-        HudLayout.builder("Visual Compact")
-            .place("compassHud", 960f, 1f)
-            .column(0f, 1f, Direction.DOWN, "vitalsHud", "coordsHud")
-            .column(1920f, 1f, Direction.DOWN, "perfGraphHud", "effectsHud")
-            .place("gearHud", 0f, 1077f)
-            .build()
-    };
+    /** The layouts, defined in the pure {@link HudLayouts} so they can be tested without OneConfig. */
+    public static final HudLayout[] LAYOUTS = HudLayouts.LAYOUTS;
 
     static {
         // Cheap dropdown/catalog drift detection — a name array of length N must match
@@ -485,43 +289,55 @@ public final class HudPresets {
             setField(hud, "enabled", false);
         }
 
-        for (Column col : layout.columns) {
-            // Walk the column row-by-row, advancing the cursor by each row's own pitch
-            // (computed from its live scale/padding/border). Per-row pitch is correct
-            // in the uniform-scale case (cumulative becomes N * pitch) and also when
-            // the user has hand-tweaked individual HUD scales between preset applies.
-            float cursor = col.anchorY;
-            for (String name : col.hudNames) {
-                Hud hud = hudMap.get(name);
-                if (hud == null) {
-                    // A HUD LDIC owns now (the general-purpose ones moved there). When LDIC is
-                    // installed it places that row from its own copy of this layout, so leave the
-                    // room it will use instead of stacking the next row on top of it.
-                    if (PARTNER_LOADED) {
-                        float pitch = stylePitch(cfg);
-                        cursor += (col.direction == Direction.UP) ? -pitch : pitch;
-                    }
-                    continue;
-                }
-                setField(hud, "enabled", true);
-                // CRITICAL: reset position size to (0, 0) before re-anchoring. OneConfig
-                // computes stored offsets using the current position.width/height — if
-                // the HUD has previously rendered (so those are non-zero from the prior
-                // text size), passing x=1920 with width=50 stores offset=50, which on
-                // the next render places the LEFT edge at 1920 and pushes the entire
-                // HUD off screen. Resetting size to 0 makes the stored offset be a pure
-                // anchor offset, so the next render's setSize re-populates dimensions
-                // and the right edge lands flush at x=1920 regardless of text width.
-                hud.position.setSize(0f, 0f);
-                // setPosition normalises against a fixed 1920x1080 reference and picks
-                // the anchor by thirds, so positions ported as 1080p coordinates land
-                // correctly at any current screen resolution.
-                hud.position.setPosition(col.x, cursor, 1920f, 1080f);
-                float pitch = computeRowPitch(hud);
-                cursor += (col.direction == Direction.UP) ? -pitch : pitch;
-            }
+        // Row pitch and side-by-side steps come from each HUD's live scale/padding/border (so
+        // they follow the style, and hand-tweaked scales), and from the selected style for the
+        // HUDs LDIC owns now (the general-purpose ones moved there): when LDIC is installed it
+        // places those from its own copy of the layout, so their room is left free. See
+        // LayoutPlanner.
+        for (LayoutPlanner.Placement p : LayoutPlanner.plan(layout, host(cfg, hudMap))) {
+            Hud hud = hudMap.get(p.hud);
+            setField(hud, "enabled", true);
+            // CRITICAL: reset position size to (0, 0) before re-anchoring. OneConfig
+            // computes stored offsets using the current position.width/height — if
+            // the HUD has previously rendered (so those are non-zero from the prior
+            // text size), passing x=1920 with width=50 stores offset=50, which on
+            // the next render places the LEFT edge at 1920 and pushes the entire
+            // HUD off screen. Resetting size to 0 makes the stored offset be a pure
+            // anchor offset, so the next render's setSize re-populates dimensions
+            // and the right edge lands flush at x=1920 regardless of text width.
+            hud.position.setSize(0f, 0f);
+            // setPosition picks the anchor by thirds of a 1920x1080 reference and stores
+            // the distance from it, so a layout's edges land on the same screen edges at
+            // any resolution.
+            hud.position.setPosition(p.x, p.y, 1920f, 1080f);
         }
         cfg.save();
+    }
+
+    private static LayoutPlanner.Host host(SumOneConfig cfg, Map<String, Hud> hudMap) {
+        return new LayoutPlanner.Host() {
+            @Override
+            public boolean owns(String hud) {
+                return hudMap.containsKey(hud);
+            }
+
+            @Override
+            public boolean partnerLoaded() {
+                return PARTNER_LOADED;
+            }
+
+            @Override
+            public LayoutPlanner.Metrics metrics(String hud) {
+                return liveMetrics(hudMap.get(hud));
+            }
+
+            @Override
+            public LayoutPlanner.Metrics styleMetrics() {
+                HudStyle s = styleAt(cfg.stylePresetIndex);
+                return LayoutPlanner.Metrics.of(s.scale, s.background, s.paddingX, s.paddingY, s.border,
+                    s.borderSize, s.brackets);
+            }
+        };
     }
 
     // -----------------------------------------------------------------------------
@@ -551,26 +367,28 @@ public final class HudPresets {
     }
 
     /**
-     * Vertical distance from one row's anchor to the next row's anchor in a stacked
-     * column, computed from the live HUD's scale + padding + border. Picking row
-     * pitch dynamically (instead of using a hardcoded 20px from the old layouts) is
-     * what makes layouts responsive to the active style preset.
+     * The live HUD's box metrics (scale, padding, border, brackets), from which
+     * {@link LayoutPlanner} works out row pitch and side-by-side steps. Picking them
+     * dynamically (instead of the hardcoded 20px of the old layouts) is what makes layouts
+     * responsive to the active style preset.
      *
-     * <p>12px is OneConfig's per-text-line height ({@code TextHud#draw} advances
-     * {@code textY += 12 * scale} per line). Padding only adds visible space when the
-     * background is drawn; border adds {@code borderSize} on each edge when both bg
-     * and border are on. The fixed +2 at the end is a small visual breathing gap so
-     * adjacent rows don't end up flush against each other.</p>
+     * <p>Row pitch is {@code (12 + padding + border + 2) * scale}: 12px is OneConfig's
+     * per-text-line height ({@code TextHud#draw} advances {@code textY += 12 * scale} per
+     * line). Padding only adds visible space when the background is drawn; border adds
+     * {@code borderSize} on each edge when both bg and border are on. The fixed +2 is a small
+     * visual breathing gap so adjacent rows don't end up flush against each other.</p>
      */
-    private static float computeRowPitch(Hud hud) {
+    private static LayoutPlanner.Metrics liveMetrics(Hud hud) {
         float scale = readFloat(hud, "scale", 1f);
         boolean bg = false;
         boolean border = false;
+        float paddingX = 0f;
         float paddingY = 0f;
         float borderSize = 0f;
         if (hud instanceof BasicHud) {
             bg = readBool(hud, "background", false);
             if (bg) {
+                paddingX = readFloat(hud, "paddingX", 0f);
                 paddingY = readFloat(hud, "paddingY", 0f);
                 border = readBool(hud, "border", false);
                 if (border) {
@@ -578,8 +396,8 @@ public final class HudPresets {
                 }
             }
         }
-        float boxHeight = 12f + paddingY * 2f + borderSize * 2f + 2f;
-        return boxHeight * scale;
+        boolean brackets = hud instanceof SingleTextHud && readBool(hud, "brackets", false);
+        return LayoutPlanner.Metrics.of(scale, bg, paddingX, paddingY, border, borderSize, brackets);
     }
 
     /**
@@ -673,15 +491,6 @@ public final class HudPresets {
     /** LDIC shares these layouts and places its HUDs in them; see {@link #applyLayout}. */
     private static final boolean PARTNER_LOADED = Loader.isModLoaded("ldic");
 
-    /** The row pitch a default text HUD has under the selected style, for a partner's row. */
-    private static float stylePitch(SumOneConfig cfg) {
-        HudStyle s = styleAt(cfg.stylePresetIndex);
-        float box = 12f + 2f;
-        if (s.background) {
-            box += s.paddingY * 2f + (s.border ? s.borderSize * 2f : 0f);
-        }
-        return box * s.scale;
-    }
 
     private static int clamp(int idx, int length) {
         if (idx < 0) return 0;
