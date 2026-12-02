@@ -65,9 +65,11 @@ import org.apache.logging.log4j.Logger;
 // is constructed only by SumClientProxy. On clients it is still guaranteed present, because
 // SUM embeds OneConfig's stage0 bootstrap and cascades it via SumOneConfigTweaker — so the
 // hard requirement bought us nothing there either, while breaking servers outright.
+// LDIC is soft too and client-only: SUM loads after it when it is there, so LDIC's HUD layout and
+// API are set up first, and runs the same without it (servers, clients without LDIC).
 @Mod(modid = SumConstants.MOD_NAMESPACE, version = SumConstants.MOD_VERSION, name = SumConstants.MOD_NAME,
      acceptedMinecraftVersions = "[1.12.2]",
-     dependencies = "after:oneconfig;after:csm")
+     dependencies = "after:oneconfig;after:csm;after:ldic")
 public class Sum {
 
     public static final Logger LOGGER = LogManager.getLogger(SumConstants.MOD_NAMESPACE);

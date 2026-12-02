@@ -10,7 +10,7 @@
     "url": "",
     "updateUrl": "",
     "authorList": ["Mica Technologies"],
-    "dependencies": ["oneconfig"],
+    "dependencies": ["oneconfig", "ldic"],
     "dependants": [],
     "requiredMods": [],
     "useDependencyInformation": "true"
