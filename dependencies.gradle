@@ -73,6 +73,12 @@ dependencies {
     // with no manual `gh release download` shell glue.
     compileOnly "Mica-Technologies:minecraft-city-super-mod:${csmVersion}"
 
+    // LDIC (client-only, optional): SUM's HUDs move clear of areas other mods reserve and
+    // follow LDIC's menu-theme HUD colours. Only LDIC's `api` package is used, only from
+    // compat/ldic/LdicHudBridge, which is touched only when Loader.isModLoaded("ldic") and
+    // LdicApi.API_VERSION >= 3 (LdicCompat). Resolved via the Ivy repo in repositories.gradle.
+    compileOnly "Mica-Technologies:ldic:${ldicVersion}"
+
     // OneConfig (Polyfrost) — config + HUD framework used for SUM's client-side preferences
     // and HUD layout management. Hard dependency at runtime; SUM users are already running
     // OneConfig via EvergreenHUD in the standard UIA modpack, so no extra install step.

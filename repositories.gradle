@@ -29,6 +29,24 @@ repositories {
         metadataSources { artifact() }
         // Scope this repo to CSM only so we don't accidentally try to resolve
         // unrelated deps via GitHub.
-        content { includeGroup 'Mica-Technologies' }
+        content { includeModule 'Mica-Technologies', 'minecraft-city-super-mod' }
+    }
+
+    // LDIC (Limitless Development: Immersive Client) release artifacts on GitHub, for the
+    // optional HUD integration (compileOnly; only LDIC's `api` package is used).
+    //
+    // Coordinate format: Mica-Technologies:ldic:<tag>
+    // Resolves to: https://github.com/Mica-Technologies/LDIC/releases/download/<tag>/ldic-<tag>.jar
+    // (the asset name is lower case while the repository is LDIC; release URLs are
+    // case-sensitive, so the artifact name must be `ldic`). A `+` in the tag, as in
+    // 2026.12.02+1, works unencoded in the URL.
+    ivy {
+        name 'LDIC GitHub Releases'
+        url 'https://github.com/Mica-Technologies/LDIC/releases/download/'
+        patternLayout {
+            artifact '[revision]/[artifact]-[revision].[ext]'
+        }
+        metadataSources { artifact() }
+        content { includeModule 'Mica-Technologies', 'ldic' }
     }
 }
