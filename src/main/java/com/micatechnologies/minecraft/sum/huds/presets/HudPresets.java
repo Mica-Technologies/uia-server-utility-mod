@@ -6,6 +6,7 @@ import cc.polyfrost.oneconfig.hud.BasicHud;
 import cc.polyfrost.oneconfig.hud.Hud;
 import cc.polyfrost.oneconfig.hud.SingleTextHud;
 import cc.polyfrost.oneconfig.hud.TextHud;
+import com.micatechnologies.minecraft.sum.huds.ldic.LdicCompat;
 import com.micatechnologies.minecraft.sum.huds.presets.HudLayout.Column;
 import com.micatechnologies.minecraft.sum.huds.presets.HudLayout.Direction;
 import com.micatechnologies.minecraft.sum.pocket.SumOneConfig;
@@ -163,13 +164,21 @@ public final class HudPresets {
     }
 
     /**
-     * ARGB {background, text, accent} from LDIC's menu theme (its HudThemeColours.colours()), so
-     * SUM's HUDs match LDIC's under the Theme style; null without LDIC (the style's own
-     * defaults then apply). Reflection, because SUM does not depend on LDIC.
+     * ARGB {background, text, accent} from LDIC's menu theme, so SUM's HUDs match LDIC's under
+     * the Theme style; null without LDIC (the style's own defaults then apply). From LDIC API
+     * version 3 through its public API ({@link LdicCompat#themeColours}); an LDIC with API 2
+     * (2026.12.02) has no such call, so there it is read by reflection from
+     * HudThemeColours.colours(), which LDIC keeps for this.
      */
     private static int[] themeColours() {
         if (!PARTNER_LOADED) {
             return null;
+        }
+        if (LdicCompat.available()) {
+            int[] c = LdicCompat.themeColours();
+            if (c != null) {
+                return c;
+            }
         }
         try {
             Object c = Class.forName("com.micatechnologies.minecraft.ldic.client.hud.HudThemeColours")

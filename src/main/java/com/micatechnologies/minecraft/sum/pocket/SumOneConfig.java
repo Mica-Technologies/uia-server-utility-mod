@@ -10,6 +10,7 @@ import cc.polyfrost.oneconfig.config.core.ConfigUtils;
 import cc.polyfrost.oneconfig.config.data.Mod;
 import cc.polyfrost.oneconfig.config.data.ModType;
 import com.google.gson.GsonBuilder;
+import com.micatechnologies.minecraft.sum.huds.ldic.LdicCompat;
 import com.micatechnologies.minecraft.sum.huds.presets.HudPresets;
 import java.lang.reflect.Modifier;
 import com.micatechnologies.minecraft.sum.huds.BankHud;
@@ -301,6 +302,13 @@ public class SumOneConfig extends Config {
             hudStyleRevision = HUD_STYLE_REVISION;
             save();
         }
+        // Under the Theme style, follow LDIC's menu theme: each time LDIC loads a theme, take its
+        // HUD colours again (nothing moves). A no-op without LDIC with API version 3 or newer.
+        LdicCompat.addThemeListener(() -> {
+            if (stylePresetIndex == HudPresets.THEME_STYLE) {
+                HudPresets.applyStyle(HudPresets.THEME_STYLE, this, false);
+            }
+        });
     }
 
     /**
