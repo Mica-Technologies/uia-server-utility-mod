@@ -299,7 +299,7 @@ public class GuiPictureFrame extends GuiScreen {
         int top = Math.max(20, height / 2 - 105);
         drawCenteredString(fontRenderer, "Picture Frame", cx, top - 12, 0xFFFFFF);
 
-        drawString(fontRenderer, "Image link (PNG, JPEG, GIF or WebP)", left, top + 3, 0xA0A0A0);
+        drawString(fontRenderer, "Image link (PNG, JPEG, GIF, WebP or SVG)", left, top + 3, 0xA0A0A0);
         drawString(fontRenderer, status(), left, top + 33, 0xC0C0C0);
         drawString(fontRenderer, "Width (blocks)", left, top + 42, 0xA0A0A0);
         drawString(fontRenderer, "Height", left + 106, top + 42, 0xA0A0A0);

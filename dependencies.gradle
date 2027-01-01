@@ -63,6 +63,11 @@ dependencies {
     // as of 3.15.2; re-check MacroBlock.predictY when bumping this version.
     shade 'com.twelvemonkeys.imageio:imageio-webp:3.15.2'
 
+    // JSVG (MIT), for SVG picture frames. Java 8 bytecode, no dependencies. SvgPictures sets it
+    // up to load nothing but the document itself. Its module-info.class is dropped by shadedJar:
+    // FML 1.12.2 scans every class in a mod jar with an ASM that cannot read Java 9 classes.
+    shade 'com.github.weisj:jsvg:2.2.1'
+
     // City Super Mod (CSM) - compile-only for soft dependency on fire alarm API.
     // The SUM mod works without CSM present; integration classes are only classloaded when
     // Loader.isModLoaded("csm") returns true.

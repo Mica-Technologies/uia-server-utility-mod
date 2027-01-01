@@ -283,10 +283,12 @@ def shadedJar = tasks.register('shadedJar', shadowJarType) {
     manifest.inheritFrom(jarTask.manifest)
     configurations = [project.configurations.shade]
     relocate('com.twelvemonkeys', "${project.modGroup}.shadow.twelvemonkeys")
+    relocate('com.github.weisj.jsvg', "${project.modGroup}.shadow.jsvg")
     // The libraries' ImageIO plugin registrations: SUM never uses them (see dependencies.gradle),
     // and after relocation they would name classes ImageIO has no business loading.
     exclude 'META-INF/services/**'
     exclude 'META-INF/maven/**'
+    exclude '**/module-info.class'
     archiveClassifier.set('dev-shaded')
     destinationDirectory.set(jarTask.destinationDirectory)
 }

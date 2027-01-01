@@ -159,12 +159,12 @@ class PictureFrameTest {
     }
 
     @Test
-    void webPagesAndSvgGetAHelpfulError() {
+    void webPagesAndBrokenSvgGetAHelpfulError() {
         PictureException page = assertThrows(PictureException.class,
             () -> PictureDecoder.decode("<html><head></head></html>".getBytes(StandardCharsets.US_ASCII)));
         assertTrue(page.getMessage().contains("web page"));
         PictureException svg = assertThrows(PictureException.class,
-            () -> PictureDecoder.decode("<svg></svg>".getBytes(StandardCharsets.US_ASCII)));
+            () -> PictureDecoder.decode("<svg><g></svg>".getBytes(StandardCharsets.US_ASCII)));
         assertTrue(svg.getMessage().contains("SVG"));
     }
 
