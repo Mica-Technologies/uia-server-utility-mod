@@ -647,6 +647,7 @@ public class SumConfig {
 
         com.micatechnologies.minecraft.sum.celebrate.CelebrationConfig.load(config);
         com.micatechnologies.minecraft.sum.essentials.EssentialsConfig.load(config);
+        com.micatechnologies.minecraft.sum.essentials.ChatConfig.load(config);
         com.micatechnologies.minecraft.sum.permissions.Permissions.load(config);
 
         favoritesStarOverlay = config.getBoolean(

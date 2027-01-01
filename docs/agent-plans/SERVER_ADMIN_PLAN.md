@@ -23,10 +23,10 @@ Everything stands down while `forgeessentials` is loaded.
 
 - [x] **1. Groups and protection** (`permissions/`): groups, members, nodes, `/perm`, build
       protection, explosion and fire rules, WorldEdit link, import.
-- [ ] **2. Chat and moderation**: prefixes, nicknames, welcome and login messages, announcements,
+- [x] **2. Chat and moderation**: prefixes, nicknames, welcome and login messages, announcements,
       word filter, `/mute`, `/tempban`, `/rules`.
 - [ ] **3. Admin commands**: `/gamemode` shortcuts, `/fly`, `/god`, `/heal`, `/invsee`, `/repair`,
-      `/tp` helpers, `/tpl`, `/nbtedit`, `/leaderboard`, `/seen` and the like.
+      `/tp` helpers, `/ping`, `/tpl`, `/nbtedit`, `/leaderboard`, `/seen` and the like.
 - [ ] **4. Worlds and extras**: `/sum world`, graves, starting balance, death toll, wallet import,
       signs, tickets.
 

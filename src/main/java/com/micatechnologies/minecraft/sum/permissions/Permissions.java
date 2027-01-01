@@ -154,6 +154,28 @@ public final class Permissions {
         return check(player.getGameProfile(), name.isEmpty() ? "*" : name.indexOf('.') > 0 ? name : "command." + name);
     }
 
+    /** Whether an entry allows or refuses this, or {@code fallback} if there is none. */
+    public static boolean allows(EntityPlayer player, String node, boolean fallback) {
+        Boolean answer = check(player.getGameProfile(), node);
+        return answer == null ? fallback : answer;
+    }
+
+    /** What goes before this player's name in chat: that of their most important group that has one. */
+    public static String prefix(EntityPlayer player) { return decoration(player, true); }
+
+    public static String suffix(EntityPlayer player) { return decoration(player, false); }
+
+    private static String decoration(EntityPlayer player, boolean prefix) {
+        PermissionStore current = store;
+        if (current == null) return "";
+        for (String name : current.groupsOf(player.getUniqueID(), isOp(player.getGameProfile()))) {
+            PermissionStore.Group group = current.group(name);
+            String text = group == null ? "" : prefix ? group.prefix : group.suffix;
+            if (!text.isEmpty()) return text;
+        }
+        return "";
+    }
+
     /** Whether a player may do something in the world. Allowed unless an entry says no. */
     static boolean mayInWorld(EntityPlayer player, String node) {
         // Machines act through fake players. Who may build a machine is the question, not what it does.

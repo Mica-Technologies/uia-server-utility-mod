@@ -106,6 +106,7 @@ public class Sum {
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.permissions.Permissions());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.permissions.ProtectionHandler());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.EssentialsEvents());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.ChatEvents());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.celebrate.CelebrationService());
         MinecraftForge.EVENT_BUS.register(
             new com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker());

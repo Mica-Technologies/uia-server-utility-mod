@@ -18,10 +18,13 @@ public final class EssentialsConfig {
     private static final Map<String, Access> DEFAULTS = new LinkedHashMap<>();
 
     static {
-        for (String command : new String[] {"spawn", "home", "warp", "tpa", "tpahere", "back", "kit", "mail", "reply"}) {
+        for (String command : new String[] {"spawn", "home", "warp", "tpa", "tpahere", "back", "kit", "mail", "reply",
+            "rules"}) {
             DEFAULTS.put(command, Access.EVERYONE);
         }
-        DEFAULTS.put("setspawn", Access.OPS);
+        for (String command : new String[] {"setspawn", "nick", "announce", "mute", "tempban"}) {
+            DEFAULTS.put(command, Access.OPS);
+        }
     }
 
     private static Configuration config;
@@ -40,8 +43,8 @@ public final class EssentialsConfig {
 
     public static void load(Configuration configuration) {
         config = configuration;
-        config.setCategoryComment(CATEGORY, "Everyday commands: /spawn, /home, /warp, /tpa, /back, /kit, /mail and "
-            + "/r. SUM leaves all of them to ForgeEssentials while that is installed.");
+        config.setCategoryComment(CATEGORY, "Everyday commands: /spawn, /home, /warp, /tpa, /back, /kit, /mail, "
+            + "/r, /rules, and for operators /nick, /announce, /mute and /tempban. SUM leaves all of them to ForgeEssentials while that is installed.");
         config.setCategoryComment(CATEGORY_ACCESS, "Who may use each command: everyone, ops or off. Setting or "
             + "deleting a warp or kit always needs an operator. Turning a command on again needs a restart.");
         enabled = config.getBoolean("enabled", CATEGORY, true, "Provide the everyday commands.");
@@ -92,6 +95,14 @@ public final class EssentialsConfig {
         config.get(CATEGORY, "tpaTimeoutSeconds", 30).set(tpaTimeout);
         config.get(CATEGORY, "maxHomes", 3).set(homes);
         config.get(CATEGORY, "newPlayerKit", "").set(firstKit);
+        access.forEach((command, who) -> config.get(CATEGORY_ACCESS, command, "everyone").set(lower(who)));
+        load(config);
+        config.save();
+    }
+
+    /** Opens or closes single commands, as {@link #adopt} does. */
+    static void adoptAccess(Map<String, Access> access) {
+        if (config == null) return;
         access.forEach((command, who) -> config.get(CATEGORY_ACCESS, command, "everyone").set(lower(who)));
         load(config);
         config.save();

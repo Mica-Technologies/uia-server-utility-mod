@@ -63,7 +63,9 @@ public final class EssentialsCommands {
         }
         ForgeEssentialsImport.runOnce(server);
         CommandHandler handler = (CommandHandler) server.getCommandManager();
-        for (EssentialsCommand command : all()) {
+        List<EssentialsCommand> commands = new ArrayList<>(all());
+        commands.addAll(ChatCommands.all());
+        for (EssentialsCommand command : commands) {
             if (command.who() == Access.OFF) continue;
             ICommand other = handler.getCommands().get(command.getName());
             if (other != null) {
@@ -80,6 +82,7 @@ public final class EssentialsCommands {
     public static void clear() {
         LAST_CONTACT.clear();
         Teleports.clear();
+        ChatEvents.clear();
     }
 
     static void rememberContact(EntityPlayerMP from, EntityPlayerMP to) {

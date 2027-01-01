@@ -66,6 +66,12 @@ The UIA SUM (Server Utility Mod) is a server-specific mod developed for and inte
 - Building rights: `/perm group guests deny sum.protect.break` and `sum.protect.place` keep newcomers from building. `sum.protect.interact.minecraft.chest` and the like cover single blocks, and `sum.protect.explosion` what explosions may break. Plot owners can always build on their own plot.
 - If ForgeEssentials was there before, its groups, members, prefixes and building rights are brought over once. While it is installed SUM leaves all of this to it.
 
+### Chat and moderation
+- Group prefixes and suffixes in chat, `&c`-style colors for those who may use them (`sum.chat.color`), links that work, and a word filter.
+- Messages on joining and on a first visit, announcements in turn, and `/rules`. Everything is under `chat` in `sum.cfg`.
+- `/nick`, `/announce`, `/mute`, `/unmute` and `/tempban`. A temporary ban is an ordinary one with an end date, so `/pardon` and `/banlist` know it.
+- ForgeEssentials' chat settings and `rules.txt` are taken over with the rest.
+
 ### Jail
 
 - Jail wand — sneak+right-click for corner A, right-click for corner B, then stand inside and `/setjail <name>`; where you stand is where inmates are put.

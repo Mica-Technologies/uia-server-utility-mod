@@ -77,7 +77,7 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `.mailbox` | Mailbox block + claim/deposit/inbox GUI |
 | `.mixin` | `SumCoreMod` (IFMLLoadingPlugin), `MixinWorldServer`, `MixinNetHandlerPlayServer`, `MixinEntityPlayerMP` (command permissions) |
 | `.celebrate` | Holiday calendar, greetings, Celebration Firework block, Firework Remote, client-drawn fireworks |
-| `.essentials` | /spawn, /home, /warp, /tpa, /back, /kit, /mail, /r and the one-time ForgeEssentials import |
+| `.essentials` | /spawn, /home, /warp, /tpa, /back, /kit, /mail, /r and the one-time ForgeEssentials import. Also chat (`ChatEvents`, `ChatCommands`, `ChatConfig`, `WordFilter`) |
 | `.permissions` | Groups and members (`PermissionStore`, `<world>/sum/permissions.json`), `Permissions` facade, `/perm`, `ProtectionHandler`, Forge `PermissionAPI` handler, WorldEdit link, ForgeEssentials group import |
 | `.phone` | Phone item + GUI shell (incl. the "Pay" app, personal phones only), desk phone TE, phone cloud (notes/contacts/messages saved-data), area-code allocation |
 | `.plots` | Plot data + saved-data + chunk index + wand + protection events + `/sum plots gui` browser |
@@ -143,6 +143,7 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `/sum vault <unlock\|setcode\|info\|disown> [code] [x y z]` | owner; unlock is open | Vault-door interactions (the door looked at; unlock also takes coordinates) |
 | `/sum celebrate <holiday\|upcoming\|stop>` | op | Run a holiday now, list what is coming, stop all shows |
 | `/spawn` `/home` `/tpa` `/tpahere` `/back` `/kit` `/mail` `/r`; `/warp` `/setspawn` | `essentials.access` | Everyday commands; absent while ForgeEssentials is installed |
+| `/rules`; `/nick` `/announce` `/mute` `/unmute` `/tempban` | `essentials.access` | Chat and moderation; same rules as the everyday commands |
 | `/perm <groups\|group\|user\|check\|reload>` | op, or `command.perm` | Groups, members and permissions; absent while ForgeEssentials is installed |
 | `/sum migrate-economy [verify]` | op | EconomyInc → SUM player-data migration |
 | `/sum job <post\|list\|clear-mine> ...` | anyone | Job board (server-wide) |
@@ -258,6 +259,7 @@ swap re-spaces rows without a second click.
 | `movement` | `toleranceEnabled`, `toleranceMultiplier` |
 | `celebrations` | `enabled`, `chatMessages`, `launcherShows`, `playerShows`, `awayShowSeconds`, `homeShowSeconds`, `timeZone`, `showTimes`, `custom`; `celebrations.holidays` has a switch per holiday |
 | `essentials` | `enabled`, `replaceOtherMods`, `importForgeEssentials`, `backOnDeath`, `teleportWarmupSeconds`, `teleportCooldownSeconds`, `tpaTimeoutSeconds`, `maxHomes`, `newPlayerKit`; `essentials.access` has everyone/ops/off per command |
+| `chat` | `enabled`, `format`, `loginMessages`, `firstJoinMessage`, `rules`, `mutedCommands`, `filteredWords`, `filterSymbol`, `filterDamage`, `announcementSeconds`, `announcementsShuffled`, `announcements` |
 | `permissions` | `enabled` (groups themselves are in the world, not here) |
 | `beaches` | `enabled`, `affectedBlocks`, `animatedFlooding`, `infiniteBucketWater`, `realisticErosion` |
 | `sleep_vote` | `enabled`, `thresholdPercent`, `actionBarProgress` (live action-bar progress line; false = legacy chat-on-change) |
