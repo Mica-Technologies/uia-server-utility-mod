@@ -32,7 +32,7 @@ import zone.rong.mixinbooter.IEarlyMixinLoader;
  *       .getMixinContainers()} returns null, so there is no mods-folder scan either.</li>
  * </ul>
  * Between 2026.07.19+2 and 2026.07.24 that assumption left every SUM mixin — movement tolerance,
- * world pauser, music delay — silently inert in production while dev launches looked fine.</p>
+ * the world pauser SUM had then, music delay — silently inert in production while dev launches looked fine.</p>
  *
  * <p>The manifest attribute is still emitted by {@code addon.gradle} (and asserted by the build
  * guard) as metadata for third-party tooling, but it is not a load path.</p>

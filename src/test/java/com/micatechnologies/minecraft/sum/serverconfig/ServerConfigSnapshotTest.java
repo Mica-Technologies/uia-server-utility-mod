@@ -27,7 +27,6 @@ class ServerConfigSnapshotTest {
         s.beachesInfiniteBucket = true;
         s.beachesRealistic = false;
         s.beachesAffectedBlocks = Arrays.asList("minecraft:sand", "minecraft:gravel");
-        s.pauserEnabled = true;
         s.movementToleranceEnabled = true;
         s.movementToleranceMultiplier = 1.75;
         s.loyaltyEnabled = true;
@@ -58,7 +57,6 @@ class ServerConfigSnapshotTest {
         assertEquals(true, r.beachesInfiniteBucket);
         assertEquals(false, r.beachesRealistic);
         assertEquals(Arrays.asList("minecraft:sand", "minecraft:gravel"), r.beachesAffectedBlocks);
-        assertEquals(true, r.pauserEnabled);
         assertEquals(true, r.movementToleranceEnabled);
         assertEquals(1.75, r.movementToleranceMultiplier, 1e-9);
         assertEquals(true, r.loyaltyEnabled);

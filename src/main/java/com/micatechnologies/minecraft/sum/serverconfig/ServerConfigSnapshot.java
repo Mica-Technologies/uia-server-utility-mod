@@ -24,7 +24,7 @@ import java.util.List;
  */
 public final class ServerConfigSnapshot {
 
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     public boolean sleepVoteEnabled;
     public int sleepVoteThreshold;
@@ -34,8 +34,6 @@ public final class ServerConfigSnapshot {
     public boolean beachesInfiniteBucket;
     public boolean beachesRealistic;
     public List<String> beachesAffectedBlocks = Collections.emptyList();
-
-    public boolean pauserEnabled;
 
     public boolean movementToleranceEnabled;
     public double movementToleranceMultiplier;
@@ -64,8 +62,6 @@ public final class ServerConfigSnapshot {
         buf.writeBoolean(beachesInfiniteBucket);
         buf.writeBoolean(beachesRealistic);
         writeStringList(buf, beachesAffectedBlocks);
-
-        buf.writeBoolean(pauserEnabled);
 
         buf.writeBoolean(movementToleranceEnabled);
         buf.writeDouble(movementToleranceMultiplier);
@@ -102,8 +98,6 @@ public final class ServerConfigSnapshot {
         s.beachesInfiniteBucket = buf.readBoolean();
         s.beachesRealistic = buf.readBoolean();
         s.beachesAffectedBlocks = readStringList(buf);
-
-        s.pauserEnabled = buf.readBoolean();
 
         s.movementToleranceEnabled = buf.readBoolean();
         s.movementToleranceMultiplier = buf.readDouble();

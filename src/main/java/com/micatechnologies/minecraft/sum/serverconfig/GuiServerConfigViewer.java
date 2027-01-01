@@ -16,7 +16,7 @@ import org.lwjgl.input.Mouse;
  * in-game without opening {@code sum.cfg} on disk.
  *
  * <p>Sections mirror the categories in {@link com.micatechnologies.minecraft.sum.SumConfig}
- * (Sleep Vote, Beaches, Server Pauser, Movement Tolerance, Loyalty, Auto Dropper,
+ * (Sleep Vote, Beaches, Movement Tolerance, Loyalty, Auto Dropper,
  * World Border, Roamer Walkable, Road Runner). Scrolls with the mouse wheel; no
  * keyboard input is captured beyond ESC-to-close (vanilla GuiScreen behavior).</p>
  */
@@ -132,9 +132,6 @@ public class GuiServerConfigViewer extends GuiScreen {
             y = kv(y, "Infinite-bucket water", bool(s.beachesInfiniteBucket));
             y = kv(y, "Realistic erosion", bool(s.beachesRealistic));
             y = kvList(y, "Affected blocks", s.beachesAffectedBlocks);
-
-            y = section(y, "Server Pauser");
-            y = kv(y, "Enabled", bool(s.pauserEnabled));
 
             y = section(y, "Movement Tolerance");
             y = kv(y, "Enabled", bool(s.movementToleranceEnabled));
