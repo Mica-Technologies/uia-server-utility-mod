@@ -1,5 +1,6 @@
 package com.micatechnologies.minecraft.sum.shop;
 
+import com.micatechnologies.minecraft.sum.PacketGuards;
 import com.micatechnologies.minecraft.sum.economy.WalletService;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -42,13 +43,10 @@ public class PacketShopBuy implements IMessage {
         }
 
         private void handle(EntityPlayerMP player, PacketShopBuy msg) {
+            if (!PacketGuards.canReach(player, msg.pos)) return;
             TileEntity te = player.world.getTileEntity(msg.pos);
             if (!(te instanceof TileEntityShop)) return;
             TileEntityShop shop = (TileEntityShop) te;
-            // Reject if the buyer is too far from the shop (anti-cheat for spoofed packets).
-            if (player.getDistanceSq(msg.pos.getX() + 0.5, msg.pos.getY() + 0.5, msg.pos.getZ() + 0.5) > 64.0) {
-                return;
-            }
             double balanceBefore = WalletService.getTotal(player);
             TileEntityShop.BuyResult result = shop.attemptPurchase(player);
             player.sendMessage(TileEntityShop.describe(result, shop.getSaleCost(), balanceBefore));

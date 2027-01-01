@@ -1,5 +1,6 @@
 package com.micatechnologies.minecraft.sum.shop;
 
+import com.micatechnologies.minecraft.sum.PacketGuards;
 import com.micatechnologies.minecraft.sum.Sum;
 import io.netty.buffer.ByteBuf;
 import java.util.Locale;
@@ -63,6 +64,7 @@ public class PacketShopOwnerAction implements IMessage {
         }
 
         private void handle(EntityPlayerMP player, PacketShopOwnerAction msg) {
+            if (!PacketGuards.canReach(player, msg.pos)) return;
             TileEntity te = player.world.getTileEntity(msg.pos);
             if (!(te instanceof TileEntityShop)) return;
             TileEntityShop shop = (TileEntityShop) te;

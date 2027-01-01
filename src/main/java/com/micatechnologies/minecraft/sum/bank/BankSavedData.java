@@ -65,7 +65,8 @@ public class BankSavedData extends WorldSavedData {
      */
     public boolean adjust(UUID player, double delta) {
         double next = getBalance(player) + delta;
-        if (next < 0.0) {
+        // Written so that NaN is refused too: it is not < 0, and once stored it never goes away.
+        if (!(next >= 0.0) || Double.isInfinite(next)) {
             return false;
         }
         setBalance(player, next);

@@ -24,7 +24,8 @@ public class DefaultSumMoney implements ISumMoney {
     @Override
     public boolean adjust(double delta) {
         double next = balance + delta;
-        if (next < 0.0) {
+        // Written so that NaN is refused too: it is not < 0, and once stored it never goes away.
+        if (!(next >= 0.0) || Double.isInfinite(next)) {
             return false;
         }
         this.balance = next;

@@ -304,7 +304,7 @@ public class PhoneCloudAction implements IMessage {
             }
             MinecraftServer server = player.getServer();
             if (server == null) return;
-            GameProfile profile = server.getPlayerProfileCache().getGameProfileForUsername(name);
+            GameProfile profile = com.micatechnologies.minecraft.sum.PlayerLookup.findKnown(server, name);
             if (profile == null) {
                 tell(player, TextFormatting.RED,
                     "No player called \"" + name + "\" has been seen on this server.");

@@ -15,6 +15,15 @@ import org.junit.jupiter.api.Test;
  */
 class DefaultSumMoneyTest {
 
+    @Test
+    void amountsThatAreNotNumbersAreRefused() {
+        DefaultSumMoney money = new DefaultSumMoney();
+        money.setBalance(20.0);
+        org.junit.jupiter.api.Assertions.assertFalse(money.adjust(Double.NaN));
+        org.junit.jupiter.api.Assertions.assertFalse(money.adjust(Double.POSITIVE_INFINITY));
+        org.junit.jupiter.api.Assertions.assertEquals(20.0, money.getBalance());
+    }
+
     private static final double EPS = 1e-9;
 
     @Test

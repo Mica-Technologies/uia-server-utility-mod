@@ -93,23 +93,29 @@ public class PacketJobAction implements IMessage {
                 tell(player, TextFormatting.RED, "You can only cancel your own listings.");
                 return;
             }
-            // Refund escrow to the poster (the one who paid). Credit only if they're online.
-            MinecraftServer server = player.getServer();
-            EntityPlayerMP poster = server == null ? null
-                : server.getPlayerList().getPlayerByUUID(l.posterUuid);
-            if (l.reward > 0.0 && poster != null) {
-                // The listing held the escrow; this is the credit half of the debit taken at
-                // post time.
-                WalletService.credit(poster, l.reward);
-                tell(poster, TextFormatting.GREEN,
-                    "Listing cancelled — $" + money(l.reward) + " escrow refunded.");
-            } else if (l.reward > 0.0) {
-                tell(player, TextFormatting.YELLOW,
-                    "Poster is offline; their $" + money(l.reward) + " escrow could not be refunded now.");
-            }
             // Notify a worker who was mid-job.
             notifyOther(player, l.workerUuid, TextFormatting.YELLOW,
                 "A job you claimed was cancelled by the poster.");
+            // Refund escrow to the poster (the one who paid). A wallet lives on the player, so it
+            // can only be credited while they are online.
+            MinecraftServer server = player.getServer();
+            EntityPlayerMP poster = server == null ? null
+                : server.getPlayerList().getPlayerByUUID(l.posterUuid);
+            if (l.reward > 0.0 && (poster == null || !WalletService.credit(poster, l.reward))) {
+                // The listing is what holds the money, so it has to outlive the cancellation.
+                // Expired, nobody sees or claims it, and the poster gets the escrow back the next
+                // time they open a job board, as with any listing that ran out.
+                l.expireNow(System.currentTimeMillis());
+                data.touch();
+                tell(player, TextFormatting.YELLOW, "Listing cancelled. " + l.posterName
+                    + " gets their $" + money(l.reward)
+                    + " escrow back the next time they open a job board.");
+                return;
+            }
+            if (l.reward > 0.0) {
+                tell(poster, TextFormatting.GREEN,
+                    "Listing cancelled — $" + money(l.reward) + " escrow refunded.");
+            }
             data.removeListing(l.id);
             if (l.isPoster(player.getUniqueID()) && poster == player) {
                 // Poster cancelling their own already got the refund line above (if online).

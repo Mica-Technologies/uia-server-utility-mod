@@ -23,7 +23,7 @@ public class JobListing {
     public final String description;
     public final double reward;
     public final long postedAt;        // epoch millis
-    public final long expiresAt;       // epoch millis
+    public long expiresAt;             // epoch millis
 
     /** Mutable lifecycle state — see {@link JobStatus}. */
     public JobStatus status = JobStatus.OPEN;
@@ -72,6 +72,12 @@ public class JobListing {
         this.workerUuid = worker;
         this.workerName = name == null ? "" : name;
         this.status = JobStatus.CLAIMED;
+    }
+
+    /** Ends the listing now but keeps it, and the escrow it holds, for the poster to reclaim. */
+    public void expireNow(long nowMillis) {
+        reopen();
+        this.expiresAt = nowMillis;
     }
 
     /** Releases any claim and returns the listing to the open pool. */

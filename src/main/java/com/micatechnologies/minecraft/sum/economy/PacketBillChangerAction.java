@@ -1,5 +1,6 @@
 package com.micatechnologies.minecraft.sum.economy;
 
+import com.micatechnologies.minecraft.sum.PacketGuards;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
@@ -61,11 +62,9 @@ public class PacketBillChangerAction implements IMessage {
         }
 
         private void handle(EntityPlayerMP player, PacketBillChangerAction msg) {
+            if (!PacketGuards.canReach(player, msg.pos)) return;
             TileEntity te = player.world.getTileEntity(msg.pos);
             if (!(te instanceof TileEntityBillChanger)) return;
-            if (player.getDistanceSq(msg.pos.getX() + 0.5, msg.pos.getY() + 0.5, msg.pos.getZ() + 0.5) > 64.0) {
-                return;
-            }
             TileEntityBillChanger changer = (TileEntityBillChanger) te;
             TileEntityBillChanger.ChangeResult result;
             switch (msg.action) {
