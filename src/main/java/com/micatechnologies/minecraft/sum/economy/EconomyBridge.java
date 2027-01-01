@@ -195,7 +195,7 @@ public final class EconomyBridge {
      * @return true on success; false if no backend is available or the result would go negative.
      */
     public static boolean adjustBalance(EntityPlayer player, double delta) {
-        if (player == null) return false;
+        if (player == null || Double.isNaN(delta) || Double.isInfinite(delta)) return false;
         return adjustLocalBalance(player, delta);
     }
 

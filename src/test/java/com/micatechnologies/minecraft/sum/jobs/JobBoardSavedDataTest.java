@@ -19,6 +19,23 @@ import org.junit.jupiter.api.Test;
  */
 class JobBoardSavedDataTest {
 
+    @Test
+    void aListingEndedEarlyIsHiddenButKeepsItsEscrowForThePoster() {
+        java.util.UUID poster = new java.util.UUID(7L, 8L);
+        JobBoardSavedData data = new JobBoardSavedData();
+        JobListing listing = new JobListing(new java.util.UUID(1L, 1L), poster, "Poster", "Dig", 25.0, 0L, 10_000L);
+        listing.claim(new java.util.UUID(9L, 9L), "Worker");
+        data.addListing(listing);
+
+        listing.expireNow(500L);
+
+        org.junit.jupiter.api.Assertions.assertTrue(data.getActive(500L).isEmpty());
+        org.junit.jupiter.api.Assertions.assertEquals(JobStatus.OPEN, listing.status);
+        java.util.List<JobListing> reclaimed = data.takeExpiredFor(poster, 500L);
+        org.junit.jupiter.api.Assertions.assertEquals(1, reclaimed.size());
+        org.junit.jupiter.api.Assertions.assertEquals(25.0, reclaimed.get(0).reward);
+    }
+
     private static final long NOW = 1000L;
 
     private static JobListing listing(UUID poster, long postedAt, long expiresAt, JobStatus status) {

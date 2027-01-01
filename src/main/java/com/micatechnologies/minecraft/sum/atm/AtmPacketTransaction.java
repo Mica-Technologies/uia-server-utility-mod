@@ -98,6 +98,11 @@ public class AtmPacketTransaction implements IMessage {
                 tellError(player, "Your bank account isn't available right now.");
                 return;
             }
+            if (Double.isNaN(msg.amount) || Double.isInfinite(msg.amount)) {
+                // Never sent by the ATM screen. NaN passes every "<= 0" and "> balance" check.
+                Sum.LOGGER.warn("[atm] {} sent an amount that is not a number", player.getName());
+                return;
+            }
             switch (msg.action) {
                 case ACTION_WITHDRAW_CASH:
                     withdrawCash(player, msg.amount);
@@ -310,14 +315,16 @@ public class AtmPacketTransaction implements IMessage {
             }
         }
 
-        /** Adds {@code count} bills as a single stack, dropping it if the inventory is full. */
+        /** Adds {@code count} bills in full stacks, dropping what does not fit. */
         private static void giveBills(EntityPlayerMP player, Item bill, int count) {
-            if (count <= 0) {
-                return;
-            }
-            ItemStack stack = new ItemStack(bill, count);
-            if (!player.inventory.addItemStackToInventory(stack)) {
-                player.dropItem(stack, false);
+            // One legal stack at a time. A stack's count is saved as a byte, so dropping what does
+            // not fit as a single oversized stack would lose most of the money.
+            int max = Math.max(1, new ItemStack(bill).getMaxStackSize());
+            for (int left = count; left > 0; left -= max) {
+                ItemStack stack = new ItemStack(bill, Math.min(left, max));
+                if (!player.inventory.addItemStackToInventory(stack)) {
+                    player.dropItem(stack, false);
+                }
             }
             player.inventoryContainer.detectAndSendChanges();
         }

@@ -82,7 +82,7 @@ public final class WalletService {
      * @return false if the wallet cannot cover the amount, in which case nothing is changed.
      */
     public static boolean spend(EntityPlayer player, double amount) {
-        if (player == null || amount < 0.0) {
+        if (player == null || !(amount >= 0.0)) {
             return false;
         }
         if (amount == 0.0) {
@@ -139,7 +139,7 @@ public final class WalletService {
 
     /** Credits the wallet's invisible balance. Used by loyalty rewards, sales and refunds. */
     public static boolean credit(EntityPlayer player, double amount) {
-        if (player == null || amount < 0.0) {
+        if (player == null || !(amount >= 0.0)) {
             return false;
         }
         if (amount == 0.0) {
