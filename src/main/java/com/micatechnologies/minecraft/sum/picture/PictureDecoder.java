@@ -81,9 +81,9 @@ public final class PictureDecoder {
                 case PNG:
                 case JPEG:
                 case BMP:  return limit(decodeStill(data));
-                case SVG:  throw new PictureException("SVG images aren't supported yet. Use PNG, JPEG, GIF or WebP.");
+                case SVG:  return limit(single(SvgPictures.render(data)));
                 case HTML: throw new PictureException("That link is a web page, not an image. Use the image's own address (right-click the image, Copy image address).");
-                default:   throw new PictureException("That file isn't an image this frame can show (PNG, JPEG, GIF, WebP or BMP).");
+                default:   throw new PictureException("That file isn't an image this frame can show (PNG, JPEG, GIF, WebP, BMP or SVG).");
             }
         } catch (IOException | RuntimeException e) {
             throw new PictureException("The image couldn't be read (" + e.getClass().getSimpleName()
@@ -103,9 +103,14 @@ public final class PictureDecoder {
         if (startsWith(d, 0, 'B', 'M')) return Format.BMP;
         String head = new String(d, 0, Math.min(d.length, 512), StandardCharsets.ISO_8859_1)
             .trim().toLowerCase(Locale.ROOT);
-        if (head.contains("<svg")) return Format.SVG;
         if (head.startsWith("<!doctype html") || head.startsWith("<html") || head.contains("<head")) {
-            return Format.HTML;
+            return Format.HTML;   // before SVG: a page may well draw its logo with one
+        }
+        if (head.contains("<svg")) return Format.SVG;
+        if (head.contains("<?xml") || head.contains("<!--") || head.contains("<!doctype svg")) {
+            // Drawing programs put a licence or generator comment first, so look further in.
+            String more = new String(d, 0, Math.min(d.length, 16 * 1024), StandardCharsets.ISO_8859_1);
+            if (more.toLowerCase(Locale.ROOT).contains("<svg")) return Format.SVG;
         }
         return Format.UNKNOWN;
     }
