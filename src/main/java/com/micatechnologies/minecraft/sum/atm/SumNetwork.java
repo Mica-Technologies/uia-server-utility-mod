@@ -88,6 +88,15 @@ public final class SumNetwork {
         CHANNEL.registerMessage(
             com.micatechnologies.minecraft.sum.jail.PacketJailControlAction.Handler.class,
             com.micatechnologies.minecraft.sum.jail.PacketJailControlAction.class, 22, Side.SERVER);
+        CHANNEL.registerMessage(
+            com.micatechnologies.minecraft.sum.celebrate.PacketFireworkShells.Handler.class,
+            com.micatechnologies.minecraft.sum.celebrate.PacketFireworkShells.class, 23, Side.CLIENT);
+        CHANNEL.registerMessage(
+            com.micatechnologies.minecraft.sum.celebrate.PacketOpenFireworkRemote.Handler.class,
+            com.micatechnologies.minecraft.sum.celebrate.PacketOpenFireworkRemote.class, 24, Side.CLIENT);
+        CHANNEL.registerMessage(
+            com.micatechnologies.minecraft.sum.celebrate.PacketFireworkRemoteAction.Handler.class,
+            com.micatechnologies.minecraft.sum.celebrate.PacketFireworkRemoteAction.class, 25, Side.SERVER);
         initialized = true;
     }
 }

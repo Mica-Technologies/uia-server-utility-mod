@@ -5,6 +5,9 @@ import com.micatechnologies.minecraft.sum.SumConfig;
 import com.micatechnologies.minecraft.sum.bank.BlockVaultDoor;
 import com.micatechnologies.minecraft.sum.bank.TileEntityVaultDoor;
 import com.micatechnologies.minecraft.sum.beaches.BeachesHandler;
+import com.micatechnologies.minecraft.sum.celebrate.CelebrationService;
+import com.micatechnologies.minecraft.sum.celebrate.Holiday;
+import com.micatechnologies.minecraft.sum.celebrate.Holidays;
 import com.micatechnologies.minecraft.sum.api.EconomyScope;
 import com.micatechnologies.minecraft.sum.api.EscrowTicket;
 import com.micatechnologies.minecraft.sum.bank.BankService;
@@ -62,7 +65,7 @@ public class CommandSum extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/sum <help|reloadconfig|addroamerblock|rmroamerblock|roamer|favorites|econ|vault|migrate-economy|job|plots|sealevel|beaches>";
+        return "/sum <help|reloadconfig|addroamerblock|rmroamerblock|roamer|favorites|econ|vault|migrate-economy|job|plots|sealevel|beaches|celebrate>";
     }
 
     @Override
@@ -137,6 +140,9 @@ public class CommandSum extends CommandBase {
             case "beaches":
                 handleBeaches(sender, args);
                 break;
+            case "celebrate":
+                handleCelebrate(server, sender, args);
+                break;
             case "help":
                 handleHelp(sender, args);
                 break;
@@ -144,6 +150,30 @@ public class CommandSum extends CommandBase {
                 sendMessage(sender, TextFormatting.RED, "Unknown subcommand. Usage: " + getUsage(sender));
                 break;
         }
+    }
+
+    private void handleCelebrate(MinecraftServer server, ICommandSender sender, String[] args) {
+        String what = args.length < 2 ? "" : args[1].toLowerCase(java.util.Locale.ROOT);
+        if (what.equals("stop")) {
+            sendMessage(sender, TextFormatting.GREEN, "Stopped " + CelebrationService.stopShows() + " firework show(s).");
+            return;
+        }
+        if (what.equals("upcoming")) {
+            java.util.List<String> lines = CelebrationService.upcoming(365);
+            sendMessage(sender, TextFormatting.GOLD, lines.isEmpty() ? "No holidays are switched on."
+                : "Holidays in the next year:");
+            lines.forEach(line -> sendMessage(sender, TextFormatting.GRAY, line));
+            return;
+        }
+        for (Holiday holiday : Holidays.BUILT_IN) {
+            if (holiday.getId().equals(what)) {
+                int launchers = CelebrationService.celebrateNow(server, holiday);
+                sendMessage(sender, TextFormatting.GREEN, "Celebrating " + holiday.getName() + " with "
+                    + launchers + " launcher(s).");
+                return;
+            }
+        }
+        sendMessage(sender, TextFormatting.RED, "Usage: /sum celebrate <holiday>|upcoming|stop");
     }
 
     private void handleReloadConfig(ICommandSender sender) {
@@ -1722,10 +1752,15 @@ public class CommandSum extends CommandBase {
             h("Trash can", "Right-click for ephemeral 9-slot inventory. Closing the GUI destroys contents."),
             h("Storm-shelter sign", "Roamers seek this during storm alarms; preferred over auto-discovered shelters."),
             h("Business card", "Right-click air to personalize; right-click another player to give them a copy."),
+            h("Celebration Firework", "[op] Fires large fireworks on holidays, by Firework Remote, or on a redstone pulse."),
+            h("Firework Remote", "[op] Sneak + right-click Celebration Fireworks to link them; right-click to fire one, all, or a timed show."),
             h("Auto dropper", "Drops items continuously unless redstone-powered. Inverse of vanilla; no scatter."),
         }),
         new HelpPage("Admin", new HelpEntry[] {
             h("/sum reloadconfig", "[op] Re-read sum.cfg without a server restart."),
+            h("/sum celebrate <holiday>", "[op] Run a holiday's greeting and fireworks now."),
+            h("/sum celebrate upcoming", "[op] List the holidays switched on for the next year."),
+            h("/sum celebrate stop", "[op] Stop every running firework show."),
             h("/sum favorites list", "[op] List server-wide favorites file contents."),
             h("/sum favorites clear", "[op] Wipe the server-wide favorites file."),
             h("/sum favorites export", "[op] Print the favorites file path."),
@@ -1800,7 +1835,14 @@ public class CommandSum extends CommandBase {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args,
                 "help", "reloadconfig", "addroamerblock", "rmroamerblock", "roamer", "favorites", "econ", "vault",
-                "migrate-economy", "job", "plots");
+                "migrate-economy", "job", "plots", "celebrate");
+        }
+        if (args.length == 2 && "celebrate".equalsIgnoreCase(args[0])) {
+            List<String> options = new java.util.ArrayList<>();
+            options.add("upcoming");
+            options.add("stop");
+            Holidays.BUILT_IN.forEach(holiday -> options.add(holiday.getId()));
+            return getListOfStringsMatchingLastWord(args, options);
         }
         if (args.length == 2 && "job".equalsIgnoreCase(args[0])) {
             return getListOfStringsMatchingLastWord(args, "post", "list", "clear-mine");

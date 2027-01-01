@@ -69,6 +69,8 @@ public class SumTab {
     public static BlockAutoDropper autoDropper;
     public static BlockDeskPhone deskPhone;
     public static BlockPictureFrame pictureFrame;
+    public static com.micatechnologies.minecraft.sum.celebrate.BlockCelebrationFirework celebrationFirework;
+    public static com.micatechnologies.minecraft.sum.celebrate.ItemFireworkRemote fireworkRemote;
 
     /** Denominations the SUM bill set ships in dollars. Iterated in this order during
      *  registration so the creative tab orders bills low-to-high. */
@@ -110,5 +112,7 @@ public class SumTab {
         autoDropper = new BlockAutoDropper();
         deskPhone = new BlockDeskPhone();
         pictureFrame = new BlockPictureFrame();
+        celebrationFirework = new com.micatechnologies.minecraft.sum.celebrate.BlockCelebrationFirework();
+        fireworkRemote = new com.micatechnologies.minecraft.sum.celebrate.ItemFireworkRemote();
     }
 }
