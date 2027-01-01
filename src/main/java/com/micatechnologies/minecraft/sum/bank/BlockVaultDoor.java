@@ -3,6 +3,8 @@ package com.micatechnologies.minecraft.sum.bank;
 import com.micatechnologies.minecraft.sum.SumConstants;
 import com.micatechnologies.minecraft.sum.SumRegistry;
 import com.micatechnologies.minecraft.sum.SumTab;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.SoundType;
@@ -37,11 +39,17 @@ import net.minecraft.world.World;
  * The block toggles between a solid full cube (closed: blocks light, blocks movement) and
  * an empty model (open: passable, transparent). Auto-closes after 5 seconds via
  * {@link TileEntityVaultDoor}.
+ *
+ * <p>Doors stacked on top of each other, facing the same way and sharing an owner and passcode,
+ * act as one opening: they open, close and take a passcode together.
  */
 public class BlockVaultDoor extends BlockContainer {
 
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
     public static final PropertyBool OPEN = PropertyBool.create("open");
+
+    /** How far above and below the clicked door an opening is followed. */
+    private static final int MAX_STACK = 8;
 
     public BlockVaultDoor() {
         super(Material.IRON);
@@ -90,14 +98,15 @@ public class BlockVaultDoor extends BlockContainer {
 
         if (state.getValue(OPEN)) {
             // Already open - right-clicking again resets the auto-close timer (keep it open longer).
-            vault.onOpened();
+            openDoor(world, pos);
             return true;
         }
 
         if (!vault.isClaimed()) {
-            vault.claim(player);
-            sendMessage(player, TextFormatting.GREEN,
-                "Vault claimed. Set a passcode with: /sum vault setcode <code>");
+            claimOpening(world, pos, player);
+            sendMessage(player, TextFormatting.GREEN, vault.hasPasscode()
+                ? "Vault door added to your opening. It uses the same passcode."
+                : "Vault claimed. Set a passcode with: /sum vault setcode <code>");
             openDoor(world, pos);
             return true;
         }
@@ -116,17 +125,78 @@ public class BlockVaultDoor extends BlockContainer {
         return true;
     }
 
-    /** Flip the door to OPEN, play the open sound, and start the auto-close timer. */
-    public static void openDoor(World world, BlockPos pos) {
-        IBlockState state = world.getBlockState(pos);
-        if (!(state.getBlock() instanceof BlockVaultDoor) || state.getValue(OPEN)) {
-            return;
+    /** Claims the clicked door and every unclaimed door stacked with it. */
+    private static void claimOpening(World world, BlockPos pos, EntityPlayer player) {
+        List<TileEntityVaultDoor> claimed = new ArrayList<>();
+        TileEntityVaultDoor existing = null;
+        for (TileEntityVaultDoor door : stacked(world, pos)) {
+            if (door.claim(player)) {
+                claimed.add(door);
+            } else if (door.isOwner(player) && door.hasPasscode()) {
+                existing = door;
+            }
         }
-        world.setBlockState(pos, state.withProperty(OPEN, true), 3);
-        world.playSound(null, pos, SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 1.0F, 0.6F);
-        TileEntity te = world.getTileEntity(pos);
-        if (te instanceof TileEntityVaultDoor) {
-            ((TileEntityVaultDoor) te).onOpened();
+        if (existing != null) {
+            for (TileEntityVaultDoor door : claimed) {
+                door.copyPasscode(existing);
+            }
+        }
+    }
+
+    /**
+     * The clicked door first, then the vault doors directly above and below it that face the same
+     * way, whoever owns them.
+     */
+    private static List<TileEntityVaultDoor> stacked(World world, BlockPos pos) {
+        List<TileEntityVaultDoor> doors = new ArrayList<>();
+        TileEntity first = world.getTileEntity(pos);
+        if (!(first instanceof TileEntityVaultDoor)) {
+            return doors;
+        }
+        doors.add((TileEntityVaultDoor) first);
+        EnumFacing facing = world.getBlockState(pos).getValue(FACING);
+        for (EnumFacing direction : EnumFacing.Plane.VERTICAL) {
+            BlockPos p = pos.offset(direction);
+            for (int i = 0; i < MAX_STACK; i++, p = p.offset(direction)) {
+                IBlockState state = world.getBlockState(p);
+                TileEntity te = world.getTileEntity(p);
+                if (!(state.getBlock() instanceof BlockVaultDoor) || state.getValue(FACING) != facing
+                    || !(te instanceof TileEntityVaultDoor)) {
+                    break;
+                }
+                doors.add((TileEntityVaultDoor) te);
+            }
+        }
+        return doors;
+    }
+
+    /**
+     * The doors that open, close and change passcode together with the one at {@code pos}: stacked
+     * doors under the same owner and passcode. Requiring the same lock is what stops someone from
+     * opening a vault by placing a door of their own on top of it.
+     */
+    public static List<TileEntityVaultDoor> opening(World world, BlockPos pos) {
+        List<TileEntityVaultDoor> doors = stacked(world, pos);
+        if (!doors.isEmpty()) {
+            TileEntityVaultDoor first = doors.get(0);
+            doors.removeIf(door -> door != first && !first.sameLock(door));
+        }
+        return doors;
+    }
+
+    /** Opens the door and the rest of its opening, and (re)starts their auto-close timers. */
+    public static void openDoor(World world, BlockPos pos) {
+        boolean opened = false;
+        for (TileEntityVaultDoor door : opening(world, pos)) {
+            IBlockState state = world.getBlockState(door.getPos());
+            if (!state.getValue(OPEN)) {
+                world.setBlockState(door.getPos(), state.withProperty(OPEN, true), 3);
+                opened = true;
+            }
+            door.onOpened();
+        }
+        if (opened) {
+            world.playSound(null, pos, SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 1.0F, 0.6F);
         }
     }
 

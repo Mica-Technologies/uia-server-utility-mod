@@ -47,6 +47,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
@@ -92,8 +93,10 @@ public class CommandSum extends CommandBase {
         }
 
         String sub = args[0].toLowerCase();
-        // Open subcommands (any player): help, job, plots. plots dispatches per-action perms below.
-        boolean isOpenSub = "help".equals(sub) || "job".equals(sub) || "plots".equals(sub);
+        // Open subcommands (any player): help, job, plots, vault. plots dispatches per-action perms
+        // below; vault checks ownership per action, and unlocking with a code is for everyone.
+        boolean isOpenSub = "help".equals(sub) || "job".equals(sub) || "plots".equals(sub)
+            || "vault".equals(sub);
         if (!isOpenSub && !requireOp(sender, sub)) {
             return;
         }
@@ -632,12 +635,23 @@ public class CommandSum extends CommandBase {
         }
     }
 
+    /** After a wrong code, how long the same player waits before the next try. */
+    private static final long VAULT_GUESS_DELAY_MS = 2_000L;
+    private final java.util.Map<UUID, Long> vaultGuessBlockedUntil = new java.util.HashMap<>();
+
     private void handleVaultUnlock(EntityPlayerMP player, String[] args) {
         if (args.length < 3) {
-            sendMessage(player, TextFormatting.RED, "Usage: /sum vault unlock <code>");
+            sendMessage(player, TextFormatting.RED, "Usage: /sum vault unlock <code> [x y z]");
             return;
         }
-        TileEntityVaultDoor vault = getTargetedVault(player);
+        long now = System.currentTimeMillis();
+        Long blockedUntil = vaultGuessBlockedUntil.get(player.getUniqueID());
+        if (blockedUntil != null && now < blockedUntil) {
+            sendMessage(player, TextFormatting.YELLOW, "Wait a moment before trying another code.");
+            return;
+        }
+        BlockPos at = args.length >= 6 ? trailingPos(player, args) : null;
+        TileEntityVaultDoor vault = at == null ? getTargetedVault(player) : getVaultAt(player, at);
         if (vault == null) {
             return;
         }
@@ -646,12 +660,16 @@ public class CommandSum extends CommandBase {
                 "This vault has no passcode set. Right-click it to open.");
             return;
         }
-        // Reconstruct the code in case it had spaces (already stripped on chat parse, but defensive)
-        String code = joinFromIndex(args, 2);
+        // A code may contain spaces; with coordinates given, they are the last three words.
+        String code = at == null ? joinFromIndex(args, 2)
+            : joinFromIndex(java.util.Arrays.copyOf(args, args.length - 3), 2);
         if (vault.checkPasscode(code)) {
+            vaultGuessBlockedUntil.remove(player.getUniqueID());
             BlockVaultDoor.openDoor(vault.getWorld(), vault.getPos());
             sendMessage(player, TextFormatting.GREEN, "Vault unlocked.");
         } else {
+            vaultGuessBlockedUntil.values().removeIf(until -> until < now);
+            vaultGuessBlockedUntil.put(player.getUniqueID(), now + VAULT_GUESS_DELAY_MS);
             sendMessage(player, TextFormatting.RED, "Incorrect code.");
         }
     }
@@ -673,14 +691,21 @@ public class CommandSum extends CommandBase {
         }
         if (args.length < 3) {
             // Empty code = clear
-            vault.setPasscode("");
+            for (TileEntityVaultDoor door : BlockVaultDoor.opening(vault.getWorld(), vault.getPos())) {
+                door.setPasscode("");
+            }
             sendMessage(player, TextFormatting.GREEN,
                 "Vault passcode cleared. Anyone with right-click can now open it.");
             return;
         }
         String code = joinFromIndex(args, 2);
-        vault.setPasscode(code);
-        sendMessage(player, TextFormatting.GREEN, "Vault passcode set.");
+        List<TileEntityVaultDoor> doors = BlockVaultDoor.opening(vault.getWorld(), vault.getPos());
+        for (TileEntityVaultDoor door : doors) {
+            door.setPasscode(code);
+        }
+        sendMessage(player, TextFormatting.GREEN, doors.size() > 1
+            ? "Vault passcode set on all " + doors.size() + " doors of this opening."
+            : "Vault passcode set.");
     }
 
     private void handleVaultInfo(EntityPlayerMP player) {
@@ -706,12 +731,14 @@ public class CommandSum extends CommandBase {
             sendMessage(player, TextFormatting.YELLOW, "This vault is not claimed.");
             return;
         }
-        if (!vault.isOwner(player)) {
+        if (!vault.isOwner(player) && !player.canUseCommand(2, "vault")) {
             sendMessage(player, TextFormatting.RED,
                 "Only the owner (" + vault.getOwnerName() + ") can disown this vault.");
             return;
         }
-        vault.disown();
+        for (TileEntityVaultDoor door : BlockVaultDoor.opening(vault.getWorld(), vault.getPos())) {
+            door.disown();
+        }
         sendMessage(player, TextFormatting.GREEN,
             "Vault disowned. The next player to right-click claims it.");
     }
@@ -720,7 +747,10 @@ public class CommandSum extends CommandBase {
      *  or null (with a chat error sent on miss). */
     @Nullable
     private TileEntityVaultDoor getTargetedVault(EntityPlayer player) {
-        RayTraceResult result = player.rayTrace(5.0, 1.0F);
+        // Not Entity.rayTrace: that method only exists on the client.
+        Vec3d eyes = new Vec3d(player.posX, player.posY + player.getEyeHeight(), player.posZ);
+        Vec3d end = eyes.add(player.getLookVec().scale(5.0));
+        RayTraceResult result = player.world.rayTraceBlocks(eyes, end, false, true, false);
         if (result == null || result.typeOfHit != RayTraceResult.Type.BLOCK) {
             sendMessage(player, TextFormatting.RED, "Look at a vault door first (within 5 blocks).");
             return null;
@@ -731,6 +761,31 @@ public class CommandSum extends CommandBase {
             return null;
         }
         return (TileEntityVaultDoor) te;
+    }
+
+    /** The vault door at {@code pos} if it is within reach; otherwise says why not. */
+    @Nullable
+    private static TileEntityVaultDoor getVaultAt(EntityPlayerMP player, BlockPos pos) {
+        if (!com.micatechnologies.minecraft.sum.PacketGuards.canReach(player, pos)) {
+            sendMessage(player, TextFormatting.RED, "That's too far away. Stand next to the vault door.");
+            return null;
+        }
+        TileEntity te = player.world.getTileEntity(pos);
+        if (!(te instanceof TileEntityVaultDoor)) {
+            sendMessage(player, TextFormatting.RED, "There is no vault door at " + describePos(pos) + ".");
+            return null;
+        }
+        return (TileEntityVaultDoor) te;
+    }
+
+    /** The last three arguments as a position ({@code ~} allowed), or null if they are not one. */
+    @Nullable
+    private static BlockPos trailingPos(ICommandSender sender, String[] args) {
+        try {
+            return parseBlockPos(sender, args, args.length - 3, false);
+        } catch (CommandException e) {
+            return null;   // part of a code with spaces in it
+        }
     }
 
     // --- /sum sealevel & /sum beaches debug — testing helpers ---
@@ -1621,10 +1676,10 @@ public class CommandSum extends CommandBase {
             h("/sum econ balance [player]", "[op] Same as /balance with explicit subcommand."),
             h("/sum econ add <player> <amount>", "[op] Add to a player's balance."),
             h("/sum econ set <player> <amount>", "[op] Set a player's balance to an exact amount."),
-            h("/sum vault unlock <code>", "Unlock the vault door you're looking at (5s auto-close)."),
+            h("/sum vault unlock <code> [x y z]", "Unlock the vault door you're looking at, or the one there (5s auto-close)."),
             h("/sum vault setcode <code>", "Set passcode on a vault door you own."),
             h("/sum vault info", "Show owner + passcode-set status of the targeted vault."),
-            h("/sum vault disown", "[op] Wipe owner + passcode on the targeted vault."),
+            h("/sum vault disown", "Wipe owner + passcode on a vault door you own (ops: any)."),
             h("/sum migrate-economy [verify]", "[op] Move EconomyInc balances + bills to SUM. 'verify' for dry-run."),
         }),
         new HelpPage("Roamer NPCs", new HelpEntry[] {

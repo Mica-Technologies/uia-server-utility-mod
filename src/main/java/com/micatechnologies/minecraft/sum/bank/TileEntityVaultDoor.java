@@ -5,10 +5,13 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 /**
  * Server-side state for {@link BlockVaultDoor}: owner UUID + name (for display), SHA-256
@@ -77,6 +80,32 @@ public class TileEntityVaultDoor extends TileEntity implements ITickable {
 
     public boolean checkPasscode(String input) {
         return !passcodeHash.isEmpty() && passcodeHash.equals(hash(input));
+    }
+
+    /** True when both doors belong to the same owner. Unclaimed doors match nothing. */
+    boolean sameOwner(TileEntityVaultDoor other) {
+        return ownerUuid != null && ownerUuid.equals(other.ownerUuid);
+    }
+
+    /** True when whoever may open this door may also open {@code other}. */
+    boolean sameLock(TileEntityVaultDoor other) {
+        return sameOwner(other) && passcodeHash.equals(other.passcodeHash);
+    }
+
+    /** Takes over another door's passcode, for a door added to an opening that already has one. */
+    void copyPasscode(TileEntityVaultDoor other) {
+        this.passcodeHash = other.passcodeHash;
+        markDirty();
+    }
+
+    /**
+     * Keeps this tile entity when the door opens or closes. Forge's default replaces a mod's tile
+     * entity on any change of block state, which wiped the owner and passcode on every opening and
+     * left the door free for the next person to claim.
+     */
+    @Override
+    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
+        return oldState.getBlock() != newState.getBlock();
     }
 
     /** Marks the door as just-opened so the auto-close timer starts ticking. */
