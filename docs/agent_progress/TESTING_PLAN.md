@@ -57,7 +57,7 @@ Weather 2 Remastered fork) — NOT this repo.
 | Package | What |
 |---|---|
 | `Sum.java` / `SumConstants.java` / `SumConfig.java` / `SumRegistry.java` / `SumTab.java` / `SumProxy.java` / `Sum{Client,Common}Proxy.java` | Mod root; lifecycle, registration, config, creative tab, proxies |
-| `.afk` | AFK tracking (`AfkTracker`) — activity detection, sleep-vote exclusion, all-AFK world pause |
+| `.afk` | AFK tracking (`AfkTracker`) — activity detection, sleep-vote exclusion |
 | `.api` | **Public economy API for other mods** — interfaces and value types only; shipped as a separate `-api` jar. See `docs/SUM_ECONOMY_API.md` |
 | `.api.event` | Forge events posted when money moves (`WalletTransactionEvent`, `BankTransactionEvent`, `EscrowEvent`) |
 | `.economy.apiimpl` | Implementation behind `.api` — authorization, the per-mod handle, escrow. Never in the api jar |
@@ -76,7 +76,8 @@ Weather 2 Remastered fork) — NOT this repo.
 | `.loyalty` | Loyalty rewards (milestones + handler) |
 | `.mailbox` | Mailbox block + claim/deposit/inbox GUI |
 | `.mixin` | `SumCoreMod` (IFMLLoadingPlugin), `MixinWorldServer`, `MixinNetHandlerPlayServer` |
-| `.pauser` | (Empty per Mixin rewrite; logic lives in `MixinWorldServer`) |
+| `.celebrate` | Holiday calendar, greetings, Celebration Firework block, Firework Remote, client-drawn fireworks |
+| `.essentials` | /spawn, /home, /warp, /tpa, /back, /kit, /mail, /r and the one-time ForgeEssentials import |
 | `.phone` | Phone item + GUI shell (incl. the "Pay" app, personal phones only), desk phone TE, phone cloud (notes/contacts/messages saved-data), area-code allocation |
 | `.plots` | Plot data + saved-data + chunk index + wand + protection events + `/sum plots gui` browser |
 | `.pocket` | Pocket inventory (3-slot capability + GUI), `PocketHud` (favorites preview), `SumOneConfig` root config |
@@ -242,10 +243,11 @@ swap re-spaces rows without a second click.
 | `autodropper` | `enabled`, `tickInterval` |
 | `loyalty` | `enabled`, `milestones`, `sessionMilestones` (string list, `minutes=type:value`) |
 | `movement` | `toleranceEnabled`, `toleranceMultiplier` |
-| `pauser` | `enabled` |
+| `celebrations` | `enabled`, `chatMessages`, `launcherShows`, `playerShows`, `awayShowSeconds`, `homeShowSeconds`, `timeZone`, `showTimes`, `custom`; `celebrations.holidays` has a switch per holiday |
+| `essentials` | `enabled`, `replaceOtherMods`, `importForgeEssentials`, `backOnDeath`, `teleportWarmupSeconds`, `teleportCooldownSeconds`, `tpaTimeoutSeconds`, `maxHomes`, `newPlayerKit`; `essentials.access` has everyone/ops/off per command |
 | `beaches` | `enabled`, `affectedBlocks`, `animatedFlooding`, `infiniteBucketWater`, `realisticErosion` |
 | `sleep_vote` | `enabled`, `thresholdPercent`, `actionBarProgress` (live action-bar progress line; false = legacy chat-on-change) |
-| `afk` | `enabled`, `thresholdSeconds` (default 300), `excludeFromSleepVote`, `announce`, `pauseWorldWhenAllAfk` |
+| `afk` | `enabled`, `thresholdSeconds` (default 300), `excludeFromSleepVote`, `announce` |
 | `pay` | `enabled`, `feePercent` (default 0) |
 
 After edits: `/sum reloadconfig` rereads the file. The Server Config Viewer
@@ -357,9 +359,10 @@ Consumer-facing reference: `docs/SUM_ECONOMY_API.md`.
 - **No `@Optional` bridges** in new code.
 - **`sum:` namespace only** for new registry entries.
 - **Loyalty Rewards: native config, not CraftTweaker.**
-- **Server Pauser: Mixin on `WorldServer.tick()`**, gated by config flag.
-  (Was gamerule-toggle initially; reworked to Mixin to match upstream
-  pause-everything semantics.)
+- **Server Pauser moved to LDFX** (2027-01-01, `server_pauser` in
+  `ldfx.cfg`). SUM drops its old `pauser` category and
+  `afk.pauseWorldWhenAllAfk` from `sum.cfg` on load, with a warning if they
+  had been changed.
 - **Moving Quickly: `@ModifyConstant` Mixin** on
   `NetHandlerPlayServer.processPlayer` (100.0F + 300.0F) and
   `processVehicleMove` (100.0D), gated by config flag, default multiplier
@@ -369,9 +372,11 @@ Consumer-facing reference: `docs/SUM_ECONOMY_API.md`.
 
 ### Scope
 
-- **Teleport/utility commands** (`/home`, `/tpa`, `/back`, `/warp`, `/spawn`)
-  are **out of scope by decision** — handled by **ForgeEssentials** in the
-  Alto pack; intentionally not duplicated in SUM.
+- **Teleport/utility commands** (`/home`, `/tpa`, `/back`, `/warp`, `/spawn`,
+  kits, mail) are **in scope since 2027-01-01**, reversing the earlier
+  decision. SUM stands down while ForgeEssentials is installed and imports
+  its data once when it is gone. **Clean-room**: ForgeEssentials is GPL-3.0,
+  so work only from its docs and from what a running server does.
 
 ### Build / packaging
 
@@ -783,7 +788,7 @@ Viewer" button.
 - [ ] Open a world (or connect to integrated server). Viewer header shows
       "Snapshot at HH:MM:SS — values reflect server state at your last
       login. Re-login after /sum reloadconfig to refresh."
-- [ ] All sections render in order: Sleep Vote, Beaches, Server Pauser,
+- [ ] All sections render in order: Sleep Vote, Beaches,
       Movement Tolerance, Loyalty, Auto Dropper, World Border, Roamer NPCs,
       RoadRunner
 - [ ] Each on/off knob matches the value in `run/config/sum.cfg`
@@ -794,7 +799,7 @@ Viewer" button.
 - [ ] Empty lists show "(none)"
 - [ ] Scroll wheel scrolls content; content clips at the inner panel
       (not the whole screen)
-- [ ] Edit `run/config/sum.cfg` (e.g. flip `pauserEnabled` to false), run
+- [ ] Edit `run/config/sum.cfg` (e.g. flip `announce` to false), run
       `/sum reloadconfig`. Open viewer → still shows OLD value (snapshot
       from login). Disconnect + reconnect → viewer now shows updated value.
       This is EXPECTED behavior.
@@ -825,29 +830,16 @@ needs in-game observation.
 |---|---|---|---|
 | M1 | Pretty Beaches | ✅ shipped (6 fixes) | ✅ all 10 items verified 2026-05-09 |
 | M2 | Dark Redstone | n/a — UT config flip | ⏳ pending modpack-side (see below) |
-| M3 | Server Pauser | ✅ shipped (Mixin) | ⏳ pending dedicated-server test (see below) |
+| M3 | Server Pauser | ➡️ moved to LDFX 2027-01-01 | see that repo |
 | M4 | Loyalty Rewards | ✅ shipped (lifetime + session tracks) | ✅ all 9 items verified 2026-05-09 |
 | M5 | Auto Dropper | ✅ shipped | ✅ all 9 items verified 2026-05-09 |
 | M6 | World Border | ✅ shipped | ✅ all 6 items verified 2026-05-09 |
 | M7 | Custom Signposts | 🔁 stripped from SUM, moved to CSM | n/a |
 | M8 | Moving Quickly | ✅ shipped (Mixin) | ⏳ solo sanity only; real validation needs production lag |
 
-#### M3 — Server Pauser (dedicated server only)
+#### M3 — Server Pauser
 
-Not testable in single-player — the integrated server never runs with 0
-players. Use `./gradlew runServer`:
-
-- [ ] Launch dev server: `JAVA_HOME="..." ./gradlew runServer`
-- [ ] Connect with the dev client
-- [ ] `/time set 0`, then disconnect
-- [ ] Wait 60+ seconds, reconnect
-- [ ] `/time query daytime` → still ~0 (NOT ~1200 ticks advanced)
-- [ ] Weather: `/weather rain 100000`, disconnect 60s, reconnect → still
-      raining at near same weather time
-- [ ] TileEntities: place furnace mid-smelt, disconnect 60s, reconnect →
-      smelt progress unchanged
-- [ ] Set `B:enabled=false` in `run/config/sum.cfg`, `/sum reloadconfig`,
-      repeat tests → vanilla behavior (time + weather advance)
+Moved to LDFX; see that repo.
 
 #### M8 — Moving Quickly (production lag required for real validation)
 
@@ -938,11 +930,10 @@ that's the checklists below. Run with two players where noted
 (`gradlew runServer` + a client, or two clients). Set `JAVA_HOME` to the
 Java 17 Azul install first.
 
-#### 4.11.1 AFK tracking → sleep vote + pauser
+#### 4.11.1 AFK tracking → sleep vote
 
 **Config:** `afk` category — `enabled` (true), `thresholdSeconds` (300),
-`excludeFromSleepVote` (true), `announce` (true), `pauseWorldWhenAllAfk`
-(false).
+`excludeFromSleepVote` (true), `announce` (true).
 
 - [ ] Stand still (no movement/look/chat) for `thresholdSeconds` → "is now
       AFK" broadcast (if `announce`). Move/look/chat → "no longer AFK".
@@ -952,9 +943,6 @@ Java 17 Azul install first.
       `excludeFromSleepVote` off → vanilla behavior returns (AFK player
       blocks skip).
 - [ ] Sleeping must never count as AFK (getting in bed is activity).
-- [ ] Set `pauseWorldWhenAllAfk=true`: with all online players AFK, world
-      freezes (time/mobs/growth stop); any player moving unfreezes it.
-      Confirm it does **not** freeze when at least one player is active.
 - **Known limitation:** activity = position, rotation, or chat. A player who
   is genuinely interacting but perfectly still and silent (e.g. staring at a
   furnace) would eventually flag AFK. Acceptable; revisit if it bites.
@@ -1183,10 +1171,6 @@ these still work since the changes could have shaken them loose:
       not renumbered
 - [ ] Sleep vote with AFK feature **disabled** (`afk.enabled=false`) →
       behaves exactly as before the AFK exclusion existed
-- [ ] Server pauser (`pauser` config) unaffected by the separate
-      `pauseWorldWhenAllAfk` path when the latter is off
-
----
 
 ## 6. Bug log (fill in as you find issues)
 

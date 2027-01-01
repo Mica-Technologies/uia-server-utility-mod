@@ -98,6 +98,9 @@ src/main/java/com/micatechnologies/minecraft/sum/
 │   ├── RoamerWalkableBlocksNavigator.java
 │   └── RoamerWalkableBlocksPathNodeProcessor.java
 ├── roadrunner/           # Speed boost on configured blocks
+├── celebrate/            # Holidays: greetings, firework blocks, remote, client-drawn shells
+├── essentials/           # /spawn /home /warp /tpa /back /kit /mail + one-time ForgeEssentials import
+│                         #   CLEAN-ROOM: ForgeEssentials is GPL; never read its source for this
 ├── api/                  # PUBLIC economy API for other mods — interfaces + value types ONLY
 │   └── event/            # Forge events posted after money moves
 ├── economy/apiimpl/      # Implementation behind api/ — authorization, handle, escrow

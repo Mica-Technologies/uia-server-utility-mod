@@ -40,10 +40,25 @@ The UIA SUM (Server Utility Mod) is a server-specific mod developed for and inte
 
 ### Picture frames
 
-- Wall-mounted frame that shows an image from a link: PNG, JPEG, GIF (animated), WebP (lossy, lossless, animated) and BMP. No LittleTiles or other dependency; WebP decoding is TwelveMonkeys ImageIO, shaded and relocated inside the SUM jar.
+- Wall-mounted frame that shows an image from a link: PNG, JPEG, GIF (animated), WebP (lossy, lossless, animated), SVG and BMP. No LittleTiles or other dependency; WebP decoding is TwelveMonkeys ImageIO and SVG drawing is JSVG, both shaded and relocated inside the SUM jar. An SVG may not load anything from outside itself.
 - Right-click (placer or op) to set the link, size (up to `picture_frame.maxSizeBlocks`, default 16), offset, rotation, fit (Fit / Fill / Stretch), opacity, glow and view distance. "Match image shape" sizes the frame to the picture.
 - Cached twice on each client: textures shared by every frame showing the same link and freed when unused, and the downloaded files on disk under `sum/picture-cache` (size cap and re-check age in the SUM OneConfig page, with a Clear button), so pictures load without the network after a restart.
 - Clients never fetch from their own machine or private network, redirects included. Operators can restrict hosts with `picture_frame.allowedHosts`; every link change is logged with who made it.
+
+### Celebrations
+
+- Holiday greetings in chat. New Year and Lunar New Year follow midnight around the world, naming two or three places as it reaches them ("Happy New Year, Sydney and Melbourne!"); other holidays are greeted when the day begins on the server (`celebrations.timeZone`).
+- On by default: New Year, Lunar New Year, Christmas, Halloween, US Independence Day and Thanksgiving. Seventeen more (Diwali, Eid, Hanukkah, Easter, Valentine's Day, St. Patrick's Day, Canada Day…) can be turned on one by one, and `celebrations.custom` adds your own dates.
+- Celebration Firework — op-only block that fires large fireworks, visible from 256 blocks, on holidays, by remote, or on a redstone pulse.
+- Firework Remote — op-only; sneak+right-click launchers to link them, right-click for a screen that fires one, all, or a timed show in any holiday's colors.
+- Each player also gets a short show of small fireworks nearby, once per holiday, when outdoors. Greetings, launcher shows and player shows each have their own switch.
+- `/sum celebrate <holiday>|upcoming|stop` (op) tries one out, lists what is coming, or stops every show.
+
+### Everyday commands
+
+- `/spawn`, `/home`, `/warp`, `/tpa`, `/tpahere`, `/back`, `/kit`, `/mail` and `/r`, with a warm-up and cooldown on teleports. `essentials.access` sets each to everyone, ops or off.
+- While ForgeEssentials is installed SUM leaves all of them to it. Take ForgeEssentials out and, on the next start, SUM brings that world's spawn, warps, homes, personal warps, kits, mail and teleport settings over, once, without changing its files. Permission groups, wallets, protection, extra worlds and portals are not brought over.
+- A command another mod already provides (FTB Utilities, for one) is left to that mod unless `essentials.replaceOtherMods` is on. Importing from ForgeEssentials turns it on.
 
 ### Jail
 
@@ -65,7 +80,7 @@ The UIA SUM (Server Utility Mod) is a server-specific mod developed for and inte
 
 - Roadrunner — per-block speed multipliers configured via string-array (`block=multiplier`).
 - Pretty Beaches — breaking sand (or other configured blocks) adjacent to water replaces it with water and animates flooding the column at sea level, eliminating ugly partial-flow artifacts. Optional `realisticErosion` config flag also affects dirt, grass, gravel, clay, mycelium, soul sand, and snow — water carves through soft riverbanks, not just sand.
-- Server Pauser — cancels `WorldServer.tick()` entirely when no players online (Mixin-based), resuming on first login. Halts time, weather, scheduled block updates, TE ticks, mob spawning, random ticks. Chunk-loaded farms genuinely freeze.
+- Pausing an empty server moved to [LDFX](https://github.com/Mica-Technologies/LDFX) (`server_pauser` in `ldfx.cfg`).
 - `/lightning [player]` (op) — harmless, effect-only lightning on the block you're looking at, or on a named player. No fire, no damage.
 - World border — per-dimension square borders with bounce-back or Pac-Man-style loop modes; configurable per dim via `<dimId>=<radius>:<mode>` strings.
 - Lag-tolerant movement — relaxes vanilla's "moved too quickly" rubberband threshold in `NetHandlerPlayServer` via Mixin (`@ModifyConstant`); configurable multiplier (default 10× vanilla).
@@ -86,10 +101,12 @@ SUM has absorbed or been informed by the following upstream mods. License is not
 |---|---|---|
 | [EconomyInc](https://www.curseforge.com/minecraft/mc-mods/economy-inc) | upstream license unspecified — treated as ARR | Replaced. SUM's economy started as a runtime-compat layer (`EconomyBridge`) and now ships its own currency, bill items, ATMs, shops, and migration command. SUM-native code was clean-roomed, not copied. |
 | [Pretty Beaches](https://modrinth.com/mod/pretty-beaches) by BlayTheNinth | MIT | Inspired the `beaches` feature — sand-near-water flooding behavior. MIT permitted close paraphrase of the algorithm; SUM's `BeachesHandler` follows the same approach (HarvestDropsEvent + scheduled-tick flood) with SUM-style structure. |
-| [Server Pauser](https://modrinth.com/mod/serverpauser) by Smileycorp | LGPL-2.1 | Inspired the `pauser` feature — pauses world progression when no players are online. SUM uses the same approach as upstream: a Mixin on `WorldServer.tick()` HEAD that calls `ci.cancel()` when player count is zero. Mixin scaffolding is per-SUM (separate package, separate config); no upstream code copied. SUM is now a coremod-flavoured mod (Mixin via MixinBooter) — see `buildscript.properties` for `usesMixins=true` and `mixinsPackage=mixin`. |
 | [Moving Quickly](https://www.curseforge.com/minecraft/mc-mods/movingquickly) / [GottaGoFast](https://github.com/thiakil/GottaGoFast) | upstream sources not pulled (closed CF, ARR-equivalent) | Inspired the `movement` feature — relaxes vanilla's "moved too quickly" thresholds in `NetHandlerPlayServer` so lag doesn't rubberband players. Upstream patches `100.0F`/`300.0F` constants via ASM; SUM uses `@ModifyConstant` Mixins on `processPlayer` and `processVehicleMove`, gated by config and using a configurable multiplier instead of fixed replacement. No upstream code referenced — the only fact taken from the published Moving Quickly jar is its numeric factor (`×1024`, read from the bytecode of `MovingQuicklyTransformer` in 1.12.2_1.0.0), adopted as SUM's default so behavior matches the mod it replaced. Moving Quickly patched `processPlayer` only; SUM also covers `processVehicleMove`. |
 | [Loyalty Rewards](https://modrinth.com/mod/loyalty-rewards) by Mrbysco | MIT | Inspired the `loyalty` feature — playtime-milestone rewards. Upstream's 1.12.2 source isn't in the repo (earliest branch is 1.15) so reference was architectural only. SUM replaces the upstream CraftTweaker dependency with native string-array config, persists per-player fired-milestone state in `PlayerPersisted` NBT, and routes money rewards through `EconomyBridge` so they work on either backend. |
 | [Auto Dropper](https://modrinth.com/mod/auto-dropper) by Ruuubi | unknown — no public source | Inspired the `auto_dropper` block — drops continuously unless redstone-powered, items land without scatter. No public source available; SUM-native code is clean-room based on the project page description. Extends `BlockDropper` for vanilla GUI/inventory, overrides `neighborChanged` to disable vanilla's pulse-trigger, and adds an `ITickable` TE. |
+| [JSVG](https://github.com/weisJ/jsvg) by Jannis Weis | MIT | Shaded and relocated inside the SUM jar. Draws SVG picture frames. |
+| [EnderCore](https://github.com/SleepyTrousers/EnderCore) by SleepyTrousers | public domain (CC0) | Its New Year fireworks around each player prompted the `celebrate` feature. No code reused. |
+| [ForgeEssentials](https://github.com/ForgeEssentials/ForgeEssentials) | GPL-3.0 | The `essentials` commands replace its everyday ones. Clean-room: written from its public documentation and from the files and replies of a running server, never from its source. |
 | [World Border](https://github.com/Serilum/World-Border) by Serilum / Natamus | All Rights Reserved | Inspired the `border` feature — per-dim configurable borders with bounce or loop modes. License is restrictive so SUM does not reference upstream code; clean-room implementation works from a `PlayerTickEvent`, supports per-dim radius + mode, and throttles bounce/loop chat notifications to once every 3 seconds per player. |
 | [Universal Tweaks](https://github.com/ACGaming/UniversalTweaks) by ACGaming | LGPL-3.0 | Reference only — no code absorbed. SUM examined UT's source to confirm UT's `B:"No Redstone Lighting"` toggle already covers the Dark Redstone use case, so SUM does not duplicate it. |
 | [OneConfig](https://github.com/Polyfrost/OneConfig) by Polyfrost | LGPL-3.0 + Additional Terms | Hard runtime dependency (`cc.polyfrost:oneconfig-1.12.2-forge:0.2.2-alpha+`). SUM uses OneConfig for client-side config storage and HUD layout management — the pocket HUD extends `BasicHud`, and the SUM mod page registers via `cc.polyfrost.oneconfig.config.Config`. Pinned to the same 0.2.x alpha line that EvergreenHUD 2.x for 1.12.2 uses to avoid version drift in the standard UIA modpack. |
