@@ -16,7 +16,7 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.DimensionManager;
 
 /** Teleports that wait for the player to stand still, and the requests behind /tpa. */
-final class Teleports {
+public final class Teleports {
 
     /** How far a player may drift, by being nudged for instance, and still count as standing still. */
     private static final double STILL = 0.7;
@@ -74,6 +74,20 @@ final class Teleports {
             PENDING.put(player.getUniqueID(), pending);
             tell(player, TextFormatting.GRAY, "Stand still for " + warmup + " second" + (warmup == 1 ? "" : "s") + "...");
         }
+    }
+
+    /** To a place in an extra world, waiting as for any other teleport. */
+    public static void visit(EntityPlayerMP player, int dimension, net.minecraft.util.math.BlockPos pos, String arrival) {
+        Spot to = new Spot(dimension, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.rotationYaw, 0);
+        start(player, () -> to, arrival);
+    }
+
+    /** Out of a world that is about to go. Not a teleport that anything may refuse. */
+    public static void toSpawn(EntityPlayerMP player, String why) {
+        Spot to = EssentialsCommands.spawnSpot(player.getServer());
+        if (to.dimension == player.dimension) to = EssentialsCommands.overworldSpawn(player.getServer());
+        com.micatechnologies.minecraft.sum.PlayerMover.move(player, to.dimension, to.x, to.y, to.z, to.yaw, to.pitch);
+        tell(player, TextFormatting.GRAY, why);
     }
 
     /** At once, for a player someone else moves. */

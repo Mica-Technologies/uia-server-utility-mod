@@ -45,6 +45,7 @@ public class EssentialsEvents {
         EntityPlayerMP player = (EntityPlayerMP) event.player;
         EssentialsSavedData data = EssentialsSavedData.get(player.getServer());
         PlayerRecord record = data.player(player.getUniqueID());
+        Tickets.remind(player, data);
         int mail = record.mail.size();
         if (mail > 0) {
             EssentialsCommand.info(player, "You have " + mail + " message" + (mail == 1 ? "" : "s")

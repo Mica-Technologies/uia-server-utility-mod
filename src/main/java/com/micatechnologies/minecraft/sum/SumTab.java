@@ -58,6 +58,8 @@ public class SumTab {
     public static ItemSumPacket[] packets;
     public static BlockBillsDisplay billsDisplay;
     public static BlockTrashCan trashCan;
+    /** In no tab: dying places it. */
+    public static com.micatechnologies.minecraft.sum.graves.BlockGrave grave;
     public static BlockStormShelterSign stormShelterSign;
     public static ItemBusinessCard businessCard;
     public static BlockMailbox mailbox;
@@ -101,6 +103,7 @@ public class SumTab {
         }
         billsDisplay = new BlockBillsDisplay();
         trashCan = new BlockTrashCan();
+        grave = new com.micatechnologies.minecraft.sum.graves.BlockGrave();
         stormShelterSign = new BlockStormShelterSign();
         businessCard = new ItemBusinessCard();
         mailbox = new BlockMailbox();

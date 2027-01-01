@@ -5,7 +5,11 @@
   "minVersion": "0.8",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "MixinEntityPlayerMP"
+    "AccessorRegionFileCache",
+    "AccessorTileEntitySign",
+    "AccessorWorld",
+    "MixinEntityPlayerMP",
+    "MixinSignWriting"
   ],
   "client": [
     "MixinMinecraft",

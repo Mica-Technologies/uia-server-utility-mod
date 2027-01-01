@@ -109,6 +109,11 @@ public class Sum {
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.ChatEvents());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.AdminEvents());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.nbtedit.NbtEdit());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.WalletEvents());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.Signs());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.graves.Graves());
+        com.micatechnologies.minecraft.sum.worlds.Worlds.preInit();
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.worlds.Worlds());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.celebrate.CelebrationService());
         MinecraftForge.EVENT_BUS.register(
             new com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker());
@@ -143,6 +148,8 @@ public class Sum {
         GameRegistry.registerTileEntity(
             com.micatechnologies.minecraft.sum.picture.TileEntityPictureFrame.class,
             new ResourceLocation(SumConstants.MOD_NAMESPACE, "picture_frame"));
+        GameRegistry.registerTileEntity(com.micatechnologies.minecraft.sum.graves.TileEntityGrave.class,
+            new ResourceLocation(SumConstants.MOD_NAMESPACE, "grave"));
         LOGGER.info("I am " + SumConstants.MOD_NAME + " at version " + SumConstants.MOD_VERSION);
     }
 
@@ -188,6 +195,7 @@ public class Sum {
 
     @EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        com.micatechnologies.minecraft.sum.worlds.Worlds.start(event.getServer());
         event.registerServerCommand(new CommandSum());
         event.registerServerCommand(new CommandBalance());
         event.registerServerCommand(new CommandPay());
@@ -235,6 +243,7 @@ public class Sum {
         com.micatechnologies.minecraft.sum.celebrate.CelebrationService.clear();
         com.micatechnologies.minecraft.sum.essentials.EssentialsCommands.clear();
         com.micatechnologies.minecraft.sum.permissions.Permissions.clear();
+        com.micatechnologies.minecraft.sum.worlds.Worlds.stop();
         // Close the economy API before tearing the backend down, so an integrating mod cannot be
         // handed a handle onto a half-stopped economy during shutdown.
         com.micatechnologies.minecraft.sum.economy.apiimpl.EconomyApiRegistry.uninstall();

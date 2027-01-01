@@ -45,6 +45,8 @@ public class EssentialsSavedData extends WorldSavedData {
         String muteReason = "";
         /** With section signs for colors, or empty. */
         String nick = "";
+        /** Money from ForgeEssentials, for when they next join. */
+        double owed;
         boolean fly;
         boolean god;
         /** Where /back goes, or null. */
@@ -62,6 +64,10 @@ public class EssentialsSavedData extends WorldSavedData {
     private boolean imported;
     /** The same for its chat settings, which an earlier version left behind. */
     private boolean chatImported;
+    /** And for its wallets, graves, signs and tickets. */
+    private boolean extrasImported;
+    final List<Tickets.Ticket> tickets = new ArrayList<>();
+    int nextTicket = 1;
 
     public EssentialsSavedData() { super(NAME); }
     public EssentialsSavedData(String name) { super(name); }
@@ -96,6 +102,13 @@ public class EssentialsSavedData extends WorldSavedData {
         markDirty();
     }
 
+    boolean isExtrasImported() { return extrasImported; }
+
+    void setExtrasImported() {
+        extrasImported = true;
+        markDirty();
+    }
+
     boolean isChatImported() { return chatImported; }
 
     void setChatImported() {
@@ -107,6 +120,11 @@ public class EssentialsSavedData extends WorldSavedData {
     public void readFromNBT(NBTTagCompound nbt) {
         imported = nbt.getBoolean("ForgeEssentialsImported");
         chatImported = nbt.getBoolean("ForgeEssentialsChatImported");
+        extrasImported = nbt.getBoolean("ForgeEssentialsExtrasImported");
+        tickets.clear();
+        NBTTagList ticketTags = nbt.getTagList("Tickets", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < ticketTags.tagCount(); i++) tickets.add(Tickets.Ticket.fromNbt(ticketTags.getCompoundTagAt(i)));
+        nextTicket = Math.max(1, nbt.getInteger("NextTicket"));
         spawn = nbt.hasKey("Spawn") ? Spot.fromNbt(nbt.getCompoundTag("Spawn")) : null;
         warps.clear();
         readSpots(nbt.getCompoundTag("Warps"), warps);
@@ -125,6 +143,7 @@ public class EssentialsSavedData extends WorldSavedData {
             record.mutedUntil = tag.getLong("MutedUntil");
             record.muteReason = tag.getString("MuteReason");
             record.nick = tag.getString("Nick");
+            record.owed = tag.getDouble("Owed");
             record.fly = tag.getBoolean("Fly");
             record.god = tag.getBoolean("God");
             NBTTagCompound ready = tag.getCompoundTag("KitReadyAt");
@@ -144,6 +163,11 @@ public class EssentialsSavedData extends WorldSavedData {
     public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         nbt.setBoolean("ForgeEssentialsImported", imported);
         nbt.setBoolean("ForgeEssentialsChatImported", chatImported);
+        nbt.setBoolean("ForgeEssentialsExtrasImported", extrasImported);
+        NBTTagList ticketTags = new NBTTagList();
+        tickets.forEach(ticket -> ticketTags.appendTag(ticket.toNbt()));
+        nbt.setTag("Tickets", ticketTags);
+        nbt.setInteger("NextTicket", nextTicket);
         if (spawn != null) nbt.setTag("Spawn", spawn.toNbt());
         nbt.setTag("Warps", writeSpots(warps));
         NBTTagCompound kitTags = new NBTTagCompound();
@@ -159,6 +183,7 @@ public class EssentialsSavedData extends WorldSavedData {
                 tag.setLong("MutedUntil", record.mutedUntil);
                 tag.setString("MuteReason", record.muteReason);
             }
+            if (record.owed > 0) tag.setDouble("Owed", record.owed);
             if (record.fly) tag.setBoolean("Fly", true);
             if (record.god) tag.setBoolean("God", true);
             if (!record.nick.isEmpty()) tag.setString("Nick", record.nick);

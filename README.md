@@ -57,13 +57,24 @@ The UIA SUM (Server Utility Mod) is a server-specific mod developed for and inte
 ### Everyday commands
 
 - `/spawn`, `/home`, `/warp`, `/tpa`, `/tpahere`, `/back`, `/kit`, `/mail` and `/r`, with a warm-up and cooldown on teleports. `essentials.access` sets each to everyone, ops or off.
-- While ForgeEssentials is installed SUM leaves all of them to it. Take ForgeEssentials out and, on the next start, SUM brings that world's spawn, warps, homes, personal warps, kits, mail and teleport settings over, once, without changing its files. Groups and building rights come over too (see below); wallets, extra worlds and portals do not yet.
+- While ForgeEssentials is installed SUM leaves all of them to it. Take ForgeEssentials out and, on the next start, SUM brings that world's spawn, warps, homes, personal warps, kits, mail and teleport settings over, once, without changing its files. Groups, building rights, extra worlds and wallets come over too (see below). Portals do not, and signs that run a command have to be written again by somebody allowed to make them.
 - A command another mod already provides (FTB Utilities, for one) is left to that mod unless `essentials.replaceOtherMods` is on. Importing from ForgeEssentials turns it on.
 
 ### Admin commands
 - For players: `/ping`, `/afk`, `/seen`, `/bed`, `/modlist` and `/leaderboard` (play time, distance, deaths and more, from the game's own statistics).
 - For operators: `/fly`, `/god`, `/vanish`, `/heal`, `/burn`, `/gm`, `/speed`, `/top`, `/jump`, `/tppos`, `/tphere`, `/repair`, `/rename`, `/craft`, `/enderchest`, `/invsee`, `/uuid`, and `/tpl` to go where a player logged out. `essentials.access` or a group permission such as `command.fly` opens one to others; using it on somebody else still takes an operator.
 - `/nbtedit` shows the data of the item in hand, or of the block or entity in front of you, as a tree to edit. Players can't be edited.
+
+### Extra worlds
+- `/sum world create <name> [kind] [seed]` adds a world next to the usual three: `void`, `flat`, `default` or any other world type. `/sum world visit`, `list` and `spawn` do what they say. Operators only, or `sum.world.teleport` to visit and `sum.world.manage` for the rest.
+- `/sum world delete` never erases anything. The files go to `sum/deleted_worlds` in the save.
+- Worlds made with ForgeEssentials are taken over where they are, with the same dimension number and seed. Players need SUM on their side too.
+
+### Graves, money, signs and tickets
+- Graves (`graves.enabled`, off by default) keep what a player had on them when they died, and a share of the experience. Only the owner and operators can open one until `graves.protectedSeconds` is over. Nothing else breaks it.
+- `essentials.startingBalance` is for new players, and `essentials.deathToll` is what dying costs, as a share or an amount.
+- `&c`-style colors on signs. Sneak and right-click a sign with a sign in hand to change it. With `[command]` on the first line, a sign runs the lines below for whoever clicks it, with that player's own rights. `essentials.access` has `signcolors`, `signedit` and `signcommands`.
+- `/ticket new <message>` asks for help; operators, or those with `sum.tickets`, get told, and can `/ticket list`, `tp` and `close`. `essentials.ticketCategories` sets what tickets can be about.
 
 ### Groups and building rights
 - Groups of players with a priority, a prefix and permissions, managed in game with `/perm` and kept with the world in `sum/permissions.json`. `guests` are players in no other group, `ops` are the operators, and `everyone` is everyone. Until you set something, nothing changes.

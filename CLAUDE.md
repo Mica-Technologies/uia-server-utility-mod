@@ -101,6 +101,8 @@ src/main/java/com/micatechnologies/minecraft/sum/
 ├── celebrate/            # Holidays: greetings, firework blocks, remote, client-drawn shells
 ├── essentials/           # /spawn /home /warp /tpa /back /kit /mail + one-time ForgeEssentials import
 │                         #   CLEAN-ROOM: ForgeEssentials is GPL; never read its source for this
+├── worlds/               # Extra dimensions; deleting one only ever moves its files
+├── graves/               # What a dying player drops, kept in a block
 ├── nbtedit/              # /nbtedit: data of an item, block or entity as an editable tree
 ├── permissions/          # Groups, /perm, building rights, WorldEdit link, ForgeEssentials group import
 │                         #   Never give a group `command.sum` or `command.balance` lightly: the admin

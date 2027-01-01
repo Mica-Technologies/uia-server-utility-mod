@@ -10,6 +10,7 @@ import com.micatechnologies.minecraft.sum.Sum;
 import com.micatechnologies.minecraft.sum.essentials.EssentialsConfig.Access;
 import com.micatechnologies.minecraft.sum.essentials.EssentialsSavedData.Mail;
 import com.micatechnologies.minecraft.sum.essentials.EssentialsSavedData.PlayerRecord;
+import com.micatechnologies.minecraft.sum.graves.Graves;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -67,7 +68,7 @@ final class ForgeEssentialsImport {
 
     static void runOnce(MinecraftServer server) {
         EssentialsSavedData data = EssentialsSavedData.get(server);
-        if (data.isImported() && data.isChatImported() || !EssentialsConfig.isImportForgeEssentials()) return;
+        if (data.isImported() && data.isChatImported() && data.isExtrasImported() || !EssentialsConfig.isImportForgeEssentials()) return;
         File feData = new File(DimensionManager.getCurrentSaveRootDirectory(), "FEData");
         File config = new File(server.getDataDirectory(), "ForgeEssentials");
         // Not marked as done when there is nothing to import, so data copied in later still counts.
@@ -78,6 +79,10 @@ final class ForgeEssentialsImport {
         if (!data.isChatImported()) {
             adoptChat(permissions == null ? new JsonObject() : permissions, config);
             data.setChatImported();
+        }
+        if (!data.isExtrasImported()) {
+            new ForgeEssentialsImport(feData, data).importExtras(permissions == null ? new JsonObject() : permissions, config);
+            data.setExtrasImported();
         }
         if (data.isImported()) return;
         new ForgeEssentialsImport(feData, data).importData();
@@ -90,7 +95,7 @@ final class ForgeEssentialsImport {
         data.setImported();
         Sum.LOGGER.info("[essentials] import finished. It will not run again for this world, and the ForgeEssentials "
             + "files were not changed. Groups and building rights are brought over "
-            + "separately. Wallets, worlds and portals were left alone.");
+            + "separately. Portals were left alone.");
     }
 
     void importData() {
@@ -141,6 +146,54 @@ final class ForgeEssentialsImport {
         }
         data.markDirty();
         Sum.LOGGER.info("[essentials] imported {} warp(s), {} home(s), {} kit(s) and {} mail(s).", warps, homes, kits, mails);
+    }
+
+    /** Wallets, and the settings for graves, signs, tickets and money. */
+    void importExtras(JsonObject permissions, File configDir) {
+        int wallets = 0;
+        for (File file : files("PlayerWallet")) {
+            UUID id = uuid(file);
+            JsonObject wallet = id == null ? null : read(file);
+            double amount = wallet == null ? 0 : wallet(wallet);
+            if (amount <= 0) continue;
+            data.player(id).owed = amount;
+            wallets++;
+        }
+        data.markDirty();
+        Map<String, Access> access = new LinkedHashMap<>();
+        access.put("signcolors", who(permissions, "fe.signs.colorize", true));
+        access.put("signedit", who(permissions, "fe.signs.edit", true));
+        access.put("ticket", who(permissions, "fe.tickets.new", true));
+        EssentialsConfig.adoptAccess(access);
+        // Left off unless ForgeEssentials has something to say about them.
+        if (value(permissions, "fe.afterlife.deathchest") != null) {
+            Graves.adopt(who(permissions, "fe.afterlife.deathchest", true) == Access.EVERYONE,
+                number(value(permissions, "fe.afterlife.deathchest.safetime"), 300),
+                decimal(value(permissions, "fe.afterlife.deathchest.xp"), 0.25));
+        }
+        WalletEvents.adopt(decimal(value(permissions, "fe.economy.startbudget"), 0),
+            decimal(value(permissions, "fe.economy.deathtoll"), 0));
+        File tickets = new File(configDir, "Tickets.cfg");
+        if (tickets.isFile()) {
+            Tickets.adopt(new Configuration(tickets).get("tickets", "categories", new String[0]).getStringList());
+        }
+        Sum.LOGGER.info("[essentials] took over {} wallet(s), which players get when they next join, and the settings for "
+            + "graves, signs, tickets and money.", wallets);
+    }
+
+    static double wallet(JsonObject wallet) {
+        double amount = (wallet.has("amount") ? wallet.get("amount").getAsDouble() : 0)
+            + (wallet.has("fraction") ? wallet.get("fraction").getAsDouble() : 0);
+        return amount > 0 && amount < 1e12 ? Math.round(amount * 100) / 100.0 : 0;
+    }
+
+    private static double decimal(@Nullable String text, double fallback) {
+        try {
+            double number = text == null || text.trim().isEmpty() ? fallback : Double.parseDouble(text.trim());
+            return number >= 0 && number <= 1_000_000_000 ? number : fallback;
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private void importCooldowns(JsonObject timeouts, PlayerRecord record) {
