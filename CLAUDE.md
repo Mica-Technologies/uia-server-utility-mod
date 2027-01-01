@@ -197,6 +197,16 @@ bills stored in safe-deposit boxes).
 - Registry names use `sum:` prefix (e.g. `sum:roamer`, `sum:roamer_spawn_egg`)
 - Package: `com.micatechnologies.minecraft.sum`
 
+### This repository is public
+
+Nothing committed here may identify a person, machine or private system. That includes this file,
+`docs/agent-plans`, `docs/agent_progress`, tests and commit messages.
+
+- No user names, home or drive paths, e-mail addresses, IP addresses, session links, player names or
+  UUIDs, or world data. Use placeholders such as `<username>`; say "the maintainer".
+- In tests, make up players (`BotA`) and use their offline-mode UUIDs.
+- The credits in `README.md` and `mcmod.info` are deliberate; leave them.
+
 ### Version
 
 Version is derived from Git tags (format: `YYYY.MM.DD` for releases). No manual version setting needed.
