@@ -174,7 +174,6 @@ final class ChatCommands {
      */
     static void liftExpiredBans(MinecraftServer server) {
         UserListBans bans = server.getPlayerList().getBannedPlayers();
-        if (bans.isEmpty()) return;
         Date now = new Date();
         for (String name : bans.getKeys()) {
             GameProfile profile = bans.getBannedProfile(name);
