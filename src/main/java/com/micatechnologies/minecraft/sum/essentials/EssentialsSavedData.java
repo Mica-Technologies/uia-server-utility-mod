@@ -40,6 +40,11 @@ public class EssentialsSavedData extends WorldSavedData {
         /** Kit name to the time in milliseconds it can next be taken. */
         final Map<String, Long> kitReadyAt = new HashMap<>();
         final List<Mail> mail = new ArrayList<>();
+        /** Until when they can't talk, in milliseconds. {@code Long.MAX_VALUE} is for good. */
+        long mutedUntil;
+        String muteReason = "";
+        /** With section signs for colors, or empty. */
+        String nick = "";
         /** Where /back goes, or null. */
         @Nullable
         Spot back;
@@ -53,6 +58,8 @@ public class EssentialsSavedData extends WorldSavedData {
     private final Map<UUID, PlayerRecord> players = new HashMap<>();
     /** True once ForgeEssentials data has been looked for and brought over. */
     private boolean imported;
+    /** The same for its chat settings, which an earlier version left behind. */
+    private boolean chatImported;
 
     public EssentialsSavedData() { super(NAME); }
     public EssentialsSavedData(String name) { super(name); }
@@ -87,9 +94,17 @@ public class EssentialsSavedData extends WorldSavedData {
         markDirty();
     }
 
+    boolean isChatImported() { return chatImported; }
+
+    void setChatImported() {
+        chatImported = true;
+        markDirty();
+    }
+
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         imported = nbt.getBoolean("ForgeEssentialsImported");
+        chatImported = nbt.getBoolean("ForgeEssentialsChatImported");
         spawn = nbt.hasKey("Spawn") ? Spot.fromNbt(nbt.getCompoundTag("Spawn")) : null;
         warps.clear();
         readSpots(nbt.getCompoundTag("Warps"), warps);
@@ -105,6 +120,9 @@ public class EssentialsSavedData extends WorldSavedData {
             PlayerRecord record = new PlayerRecord();
             readSpots(tag.getCompoundTag("Homes"), record.homes);
             if (tag.hasKey("Back")) record.back = Spot.fromNbt(tag.getCompoundTag("Back"));
+            record.mutedUntil = tag.getLong("MutedUntil");
+            record.muteReason = tag.getString("MuteReason");
+            record.nick = tag.getString("Nick");
             NBTTagCompound ready = tag.getCompoundTag("KitReadyAt");
             for (String name : ready.getKeySet()) {
                 record.kitReadyAt.put(name, ready.getLong(name));
@@ -121,6 +139,7 @@ public class EssentialsSavedData extends WorldSavedData {
     @Override
     public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         nbt.setBoolean("ForgeEssentialsImported", imported);
+        nbt.setBoolean("ForgeEssentialsChatImported", chatImported);
         if (spawn != null) nbt.setTag("Spawn", spawn.toNbt());
         nbt.setTag("Warps", writeSpots(warps));
         NBTTagCompound kitTags = new NBTTagCompound();
@@ -132,6 +151,11 @@ public class EssentialsSavedData extends WorldSavedData {
             tag.setUniqueId("Id", id);
             tag.setTag("Homes", writeSpots(record.homes));
             if (record.back != null) tag.setTag("Back", record.back.toNbt());
+            if (record.mutedUntil != 0) {
+                tag.setLong("MutedUntil", record.mutedUntil);
+                tag.setString("MuteReason", record.muteReason);
+            }
+            if (!record.nick.isEmpty()) tag.setString("Nick", record.nick);
             NBTTagCompound ready = new NBTTagCompound();
             record.kitReadyAt.forEach(ready::setLong);
             tag.setTag("KitReadyAt", ready);

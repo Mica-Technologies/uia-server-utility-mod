@@ -4,7 +4,7 @@ import com.micatechnologies.minecraft.sum.essentials.EssentialsSavedData.PlayerR
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.stats.StatList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.event.CommandEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -24,7 +24,9 @@ public class EssentialsEvents {
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            Teleports.tick(FMLCommonHandler.instance().getMinecraftServerInstance());
+            MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+            Teleports.tick(server);
+            if (server != null && server.getTickCounter() % 20 == 0 && active()) ChatCommands.liftExpiredBans(server);
         }
     }
 
@@ -48,11 +50,8 @@ public class EssentialsEvents {
             EssentialsCommand.info(player, "You have " + mail + " message" + (mail == 1 ? "" : "s")
                 + " in the mail. Type /mail read.");
         }
-        // The game's own statistics say whether someone is new, so adding SUM to an old world does
-        // not hand the welcome kit to everybody.
         Kit kit = data.kits.get(EssentialsConfig.getNewPlayerKit());
-        if (kit != null && player.getStatFile().readStat(StatList.LEAVE_GAME) == 0
-            && player.getStatFile().readStat(StatList.PLAY_ONE_MINUTE) == 0) {
+        if (kit != null && ChatEvents.isFirstJoin(player)) {
             record.kitReadyAt.put(EssentialsConfig.getNewPlayerKit(),
                 EssentialsCommands.readyAfter(kit, System.currentTimeMillis()));
             data.markDirty();

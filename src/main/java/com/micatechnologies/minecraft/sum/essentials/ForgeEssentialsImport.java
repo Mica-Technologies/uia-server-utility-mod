@@ -16,8 +16,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -65,16 +67,20 @@ final class ForgeEssentialsImport {
 
     static void runOnce(MinecraftServer server) {
         EssentialsSavedData data = EssentialsSavedData.get(server);
-        if (data.isImported() || !EssentialsConfig.isImportForgeEssentials()) return;
+        if (data.isImported() && data.isChatImported() || !EssentialsConfig.isImportForgeEssentials()) return;
         File feData = new File(DimensionManager.getCurrentSaveRootDirectory(), "FEData");
         File config = new File(server.getDataDirectory(), "ForgeEssentials");
         // Not marked as done when there is nothing to import, so data copied in later still counts.
         if (!feData.isDirectory() && !config.isDirectory()) return;
 
         Sum.LOGGER.info("[essentials] found ForgeEssentials data, and ForgeEssentials is not installed; importing it.");
-        ForgeEssentialsImport run = new ForgeEssentialsImport(feData, data);
-        run.importData();
         JsonObject permissions = read(new File(feData, "permissions.json"));
+        if (!data.isChatImported()) {
+            adoptChat(permissions == null ? new JsonObject() : permissions, config);
+            data.setChatImported();
+        }
+        if (data.isImported()) return;
+        new ForgeEssentialsImport(feData, data).importData();
         Spot spawn = permissions == null ? null : spawn(permissions);
         if (spawn != null && data.getSpawn() == null) {
             EssentialsCommands.applySpawn(server, spawn);
@@ -188,6 +194,59 @@ final class ForgeEssentialsImport {
             number(value(permissions, "fe.teleport.tpa.timeout"), 20), homes, key(firstKit));
         Sum.LOGGER.info("[essentials] took over its teleport settings. Who may use what now: {}. Change it under "
             + "essentials.access in sum.cfg.", access);
+    }
+
+    private static void adoptChat(JsonObject permissions, File configDir) {
+        Map<String, Access> access = new LinkedHashMap<>();
+        access.put("nick", who(permissions, "fe.chat.nickname", true));
+        access.put("rules", who(permissions, "fe.commands.rules", true));
+        EssentialsConfig.adoptAccess(access);
+        Map<String, Object> chat = chatSettings(new File(configDir, "Chat.cfg"), new File(configDir, "rules.txt"));
+        if (chat.isEmpty()) return;
+        ChatConfig.adopt(chat);
+        Sum.LOGGER.info("[chat] took over ForgeEssentials' {}. Change them under chat in sum.cfg.", chat.keySet());
+    }
+
+    /** SUM's chat settings as ForgeEssentials had them. Only what its files mention. */
+    static Map<String, Object> chatSettings(File chat, File rules) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        if (chat.isFile()) {
+            Configuration cfg = new Configuration(chat);
+            out.put("loginMessages", lines(cfg.get("chat", "LoginMessage", new String[0]).getStringList()));
+            out.put("firstJoinMessage", cfg.get("chat", "WelcomeMessage", "").getString());
+            out.put("mutedCommands", lines(cfg.get("chat.mute", "mutedCommands", new String[0]).getStringList()));
+            if (cfg.get("chat.censor", "enable", true).getBoolean()) {
+                out.put("filteredWords", lines(cfg.get("chat.censor", "words", new String[0]).getStringList()));
+                out.put("filterSymbol", cfg.get("chat.censor", "censorSymbol", "#").getString());
+                out.put("filterDamage", Math.max(0, Math.min(20, cfg.get("chat.censor", "slapDamage", 0).getInt())));
+            }
+            // The name of this setting is misspelled in the file itself.
+            int seconds = cfg.get("chat.timedmessage", "inverval", 60).getInt();
+            out.put("announcementSeconds",
+                cfg.get("chat.timedmessage", "enabled", false).getBoolean() ? Math.max(0, Math.min(86400, seconds)) : 0);
+            out.put("announcementsShuffled", cfg.get("chat.timedmessage", "shuffle", false).getBoolean());
+            out.put("announcements", lines(cfg.get("chat.timedmessage", "messages", new String[0]).getStringList()));
+        }
+        if (rules.isFile()) {
+            try {
+                List<String> read = new ArrayList<>();
+                for (String line : Files.readAllLines(rules.toPath(), StandardCharsets.UTF_8)) {
+                    if (!line.trim().isEmpty() && !line.startsWith("#")) read.add(line.trim());
+                }
+                out.put("rules", read);
+            } catch (IOException e) {
+                Sum.LOGGER.warn("[chat] skipping {}, which can't be read: {}", rules, e.toString());
+            }
+        }
+        return out;
+    }
+
+    private static List<String> lines(String[] texts) {
+        List<String> out = new ArrayList<>();
+        for (String text : texts) {
+            if (!text.trim().isEmpty()) out.add(text.trim());
+        }
+        return out;
     }
 
     private static String kitForNewPlayers(File commands) {

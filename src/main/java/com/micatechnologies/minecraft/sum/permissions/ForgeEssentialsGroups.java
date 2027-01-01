@@ -133,6 +133,7 @@ final class ForgeEssentialsGroups {
         }
         if ("fe.protection.pvp".equals(node)) return "sum.protect.pvp";
         if ("fe.protection.explosion".equals(node)) return "sum.protect.explosion";
+        if ("fe.chat.usecolor".equals(node)) return "sum.chat.color";
         if ("fe.teleport.tp".equals(node)) return "command.tp";
         if ("fe.multiworld.teleport".equals(node)) return "sum.world.teleport";
         if (node.startsWith("fe.commands.") && node.indexOf('.', 12) < 0 && !node.endsWith("*")) {
@@ -173,6 +174,8 @@ final class ForgeEssentialsGroups {
         if (Boolean.FALSE.equals(guests.nodes.get("sum.protect.explosion"))) {
             everyone.nodes.put("sum.protect.explosion", false);
         }
+        // What someone in no group may do, everyone may.
+        if (Boolean.TRUE.equals(guests.nodes.get("sum.chat.color"))) everyone.nodes.put("sum.chat.color", true);
         JsonObject groups = from.has("groupPermissions") ? from.getAsJsonObject("groupPermissions") : new JsonObject();
         for (String name : new String[] {"_GUESTS_", "_PLAYERS_", "_ALL_"}) {
             if (groups.has(name) && "false".equals(text(groups.getAsJsonObject(name), "fe.protection.fire.spread", ""))) {
