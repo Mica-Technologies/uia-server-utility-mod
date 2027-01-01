@@ -2,7 +2,6 @@ package com.micatechnologies.minecraft.sum.afk;
 
 import com.micatechnologies.minecraft.sum.SumConfig;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,12 +22,10 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
  * <ul>
  *   <li>{@code SleepVoteHandler} drops AFK players from the sleep head count, so one idle player
  *       can't block the night skip.</li>
- *   <li>The server pauser ({@code ServerPauser}) can optionally freeze the world while every
- *       online player is AFK, not just when the server is empty.</li>
  * </ul>
  *
  * <p>Runs entirely server-side. All state mutation happens on the server thread (tick / chat /
- * logout events and the pauser mixin all run there), so a plain {@link HashMap} is safe.
+ * logout events all run there), so a plain {@link HashMap} is safe.
  */
 public final class AfkTracker {
 
@@ -139,23 +136,6 @@ public final class AfkTracker {
         }
         State state = STATES.get(player.getUniqueID());
         return state != null && state.afk;
-    }
-
-    /** True when at least one player is online and every online player is currently AFK. */
-    public static boolean allOnlinePlayersAfk(MinecraftServer server) {
-        if (server == null || server.getPlayerList() == null) {
-            return false;
-        }
-        List<EntityPlayerMP> players = server.getPlayerList().getPlayers();
-        if (players.isEmpty()) {
-            return false;
-        }
-        for (EntityPlayerMP player : players) {
-            if (!isAfk(player)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static void setAfk(EntityPlayerMP player, State state, boolean afk) {

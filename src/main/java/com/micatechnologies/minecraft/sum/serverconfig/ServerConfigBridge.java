@@ -44,8 +44,6 @@ public class ServerConfigBridge {
         s.beachesRealistic = SumConfig.isBeachesRealisticErosion();
         s.beachesAffectedBlocks = new ArrayList<>(SumConfig.getBeachesAffectedBlockNames());
 
-        s.pauserEnabled = SumConfig.isPauserEnabled();
-
         s.movementToleranceEnabled = SumConfig.isMovementToleranceEnabled();
         s.movementToleranceMultiplier = SumConfig.getMovementToleranceMultiplier();
 

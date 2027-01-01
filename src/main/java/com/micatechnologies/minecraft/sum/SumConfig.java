@@ -145,18 +145,9 @@ public class SumConfig {
     private static final double FIELD_MIN_MOVEMENT_MULTIPLIER = 1.0;
     private static final double FIELD_MAX_MOVEMENT_MULTIPLIER = 4096.0;
 
-    private static final String CATEGORY_PAUSER = "pauser";
-
-    private static final String FIELD_KEY_PAUSER_ENABLED = "enabled";
-    private static final String FIELD_DESCRIPTION_PAUSER_ENABLED =
-        "When true, the server suspends its tick while zero players are online — time, weather, "
-            + "mob spawning, block updates, TileEntities and entities, including in force-loaded "
-            + "chunks, and also other mods' server and world tick handlers (vehicles, energy nets, "
-            + "mod timers such as scheduled backups wait too). The world is saved once as the pause "
-            + "begins. Only networking keeps running, so the first player to log in resumes it at "
-            + "once. Logs 'Pauser: world frozen' / 'resumed' on each change. Dedicated servers "
-            + "only. Inspired by Server Pauser (Smileycorp, LGPL-2.1).";
-    private static final boolean FIELD_DEFAULT_PAUSER_ENABLED = true;
+    /** The server pauser moved to LDFX; these are only read to clear them out of old configs. */
+    private static final String REMOVED_CATEGORY_PAUSER = "pauser";
+    private static final String REMOVED_KEY_AFK_PAUSE_ALL = "pauseWorldWhenAllAfk";
 
     private static final String CATEGORY_BEACHES = "beaches";
 
@@ -252,7 +243,7 @@ public class SumConfig {
     private static final String FIELD_KEY_AFK_ENABLED = "enabled";
     private static final String FIELD_DESCRIPTION_AFK_ENABLED =
         "Master toggle for AFK tracking. When true, players who don't move, look around, or chat "
-            + "for 'thresholdSeconds' are flagged AFK, which other features (sleep vote, pauser) "
+            + "for 'thresholdSeconds' are flagged AFK, which other features (the sleep vote) "
             + "can react to.";
     private static final boolean FIELD_DEFAULT_AFK_ENABLED = true;
 
@@ -271,13 +262,6 @@ public class SumConfig {
     private static final String FIELD_DESCRIPTION_AFK_ANNOUNCE =
         "When true, a chat message is broadcast when a player goes AFK or returns.";
     private static final boolean FIELD_DEFAULT_AFK_ANNOUNCE = true;
-
-    private static final String FIELD_KEY_AFK_PAUSE_ALL = "pauseWorldWhenAllAfk";
-    private static final String FIELD_DESCRIPTION_AFK_PAUSE_ALL =
-        "When true, the server pauser also freezes the world while every online player is AFK "
-            + "(not just when the server is empty). Requires the pauser feature to be enabled. Off "
-            + "by default since some servers want AFK farms to keep running.";
-    private static final boolean FIELD_DEFAULT_AFK_PAUSE_ALL = false;
 
     private static final String CATEGORY_JAIL = "jail";
 
@@ -579,8 +563,6 @@ public class SumConfig {
     private static Set<String> beachesAffectedBlockNames;
     private static boolean beachesAffectsAllBlocks;
 
-    private static boolean pauserEnabled;
-
     private static boolean movementToleranceEnabled;
     private static double movementToleranceMultiplier;
 
@@ -601,7 +583,6 @@ public class SumConfig {
     private static int afkThresholdSeconds;
     private static boolean afkExcludeFromSleepVote;
     private static boolean afkAnnounce;
-    private static boolean afkPauseWorldWhenAllAfk;
     private static boolean jailEnabled;
     private static Set<String> jailAllowedCommands = Collections.emptySet();
     private static int jailAlarmSeconds;
@@ -664,6 +645,7 @@ public class SumConfig {
             FIELD_DEFAULT_ROADRUNNER_SPEED_BLOCKS, FIELD_DESCRIPTION_ROADRUNNER_SPEED_BLOCKS);
         roadRunnerSpeedBlocks = parseSpeedBlocks(speedBlockEntries);
 
+
         favoritesStarOverlay = config.getBoolean(
             FIELD_KEY_FAVORITES_STAR_OVERLAY, CATEGORY_FAVORITES,
             FIELD_DEFAULT_FAVORITES_STAR_OVERLAY, FIELD_DESCRIPTION_FAVORITES_STAR_OVERLAY);
@@ -697,9 +679,7 @@ public class SumConfig {
             FIELD_KEY_BEACHES_REALISTIC, CATEGORY_BEACHES,
             FIELD_DEFAULT_BEACHES_REALISTIC, FIELD_DESCRIPTION_BEACHES_REALISTIC);
 
-        pauserEnabled = config.getBoolean(
-            FIELD_KEY_PAUSER_ENABLED, CATEGORY_PAUSER,
-            FIELD_DEFAULT_PAUSER_ENABLED, FIELD_DESCRIPTION_PAUSER_ENABLED);
+        removePauserSettings();
 
         movementToleranceEnabled = config.getBoolean(
             FIELD_KEY_MOVEMENT_ENABLED, CATEGORY_MOVEMENT,
@@ -754,9 +734,6 @@ public class SumConfig {
         afkAnnounce = config.getBoolean(
             FIELD_KEY_AFK_ANNOUNCE, CATEGORY_AFK,
             FIELD_DEFAULT_AFK_ANNOUNCE, FIELD_DESCRIPTION_AFK_ANNOUNCE);
-        afkPauseWorldWhenAllAfk = config.getBoolean(
-            FIELD_KEY_AFK_PAUSE_ALL, CATEGORY_AFK,
-            FIELD_DEFAULT_AFK_PAUSE_ALL, FIELD_DESCRIPTION_AFK_PAUSE_ALL);
 
         jailEnabled = config.getBoolean(
             FIELD_KEY_JAIL_ENABLED, CATEGORY_JAIL,
@@ -1170,8 +1147,26 @@ public class SumConfig {
         return Collections.unmodifiableList(result);
     }
 
-    public static boolean isPauserEnabled() {
-        return pauserEnabled;
+    /**
+     * Drops the settings of the server pauser, which LDFX took over, from a config written by an
+     * older SUM. Says so when they were changed from their defaults, because LDFX has its own.
+     */
+    private static void removePauserSettings() {
+        if (config.hasCategory(REMOVED_CATEGORY_PAUSER)) {
+            net.minecraftforge.common.config.ConfigCategory old = config.getCategory(REMOVED_CATEGORY_PAUSER);
+            if (old.containsKey("enabled") && !old.get("enabled").getBoolean(true)) {
+                Sum.LOGGER.warn("[config] The server pauser moved from SUM to LDFX. It was off in "
+                    + "sum.cfg; to keep it off, set server_pauser.enabled=false in ldfx.cfg.");
+            }
+            config.removeCategory(old);
+        }
+        if (config.hasKey(CATEGORY_AFK, REMOVED_KEY_AFK_PAUSE_ALL)) {
+            if (config.getCategory(CATEGORY_AFK).get(REMOVED_KEY_AFK_PAUSE_ALL).getBoolean(false)) {
+                Sum.LOGGER.warn("[config] afk.pauseWorldWhenAllAfk moved from SUM to LDFX. To keep "
+                    + "it on, set server_pauser.pause_when_all_afk=true in ldfx.cfg.");
+            }
+            config.getCategory(CATEGORY_AFK).remove(REMOVED_KEY_AFK_PAUSE_ALL);
+        }
     }
 
     public static boolean isMovementToleranceEnabled() {
@@ -1495,10 +1490,6 @@ public class SumConfig {
 
     public static boolean isAfkAnnounce() {
         return afkAnnounce;
-    }
-
-    public static boolean isAfkPauseWorldWhenAllAfk() {
-        return afkPauseWorldWhenAllAfk;
     }
 
     public static boolean isJailEnabled() {
