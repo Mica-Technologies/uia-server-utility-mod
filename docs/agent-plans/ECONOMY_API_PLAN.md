@@ -2,9 +2,7 @@
 
 **Status:** Phases 1–7 and 9 complete; Phase 8 verified on the **local** backend
 and outstanding on the **remote** one. Written and built 2026-08-09; reviewed,
-extended, verified in game and committed 2026-08-11. Committed on `dev/ogh`
-(not pushed).
-**Owner:** Alex (mica-alex).
+extended, verified in game and committed 2026-08-11.
 
 > **What is left:** the remote OMCE backend, plus three local scenarios the probe
 > cannot script — a restart mid-hold, the orphan sweep, and SUM's own
@@ -102,7 +100,7 @@ knowing which is running.
 
 ## 2. Locked design decisions
 
-Settled with Alex on 2026-08-09. Don't re-litigate without an explicit ask.
+Settled with the maintainer on 2026-08-09. Don't re-litigate without an explicit ask.
 Each line is one decision plus the reason.
 
 ### 2.1 Authorization
@@ -768,7 +766,7 @@ need a live player; nothing else is blocking them.
 - [x] Update the source-layout tree in CLAUDE.md.
 - [x] **Decide on cancellable `Pre` events — DROPPED for v1.**
 - [x] Decide on a **local transaction ledger — deferred**, deliberately.
-- [ ] Tag a release so consumers have a version to depend on. **Alex's call**,
+- [ ] Tag a release so consumers have a version to depend on. **the maintainer's call**,
       and it should wait for the in-game verification in Phase 8: a tagged
       release is a version other mods pin to, so tagging one whose money paths
       have never run would be publishing an untested contract.
@@ -851,7 +849,7 @@ Append one row per session. Keep it terse.
 
 | Date | Phase | What happened | Commit |
 |---|---|---|---|
-| 2026-08-09 | — | Plan written; four design decisions locked with Alex | — |
+| 2026-08-09 | — | Plan written; four design decisions locked with the maintainer | — |
 | 2026-08-09 | 1 | API surface complete (9 types), `apiJar` wired into `build`, isolation guard added, 22 tests, api jar published by both workflows | see below |
 | 2026-08-09 | 2 | `economy_integration` config category, allowlist parser, authorizer + registry, server lifecycle wiring, 11 tests. Verified on a real dedicated server boot: grant, scope expansion, case tolerance, malformed-line skip, unknown scope, duplicate mod id | see below |
 | 2026-08-09 | 3 | Wallet + bank wired through the guard; `MoneyMath` extracted; `BankService` gained `failureCode` and metadata/type overloads; `TX_MOD_*` added; 17 tests (477 total). Server boots clean | see below |
@@ -971,7 +969,7 @@ Continue the SUM Economy API work.
 
 Phases 1-7 and 9 are complete. Phase 8 is verified on the LOCAL backend
 (/casinoprobe passed 32/32 in game on 2026-08-11) and outstanding on the REMOTE
-one. Everything is COMMITTED on dev/ogh and not pushed. Read
+one. Read
 docs/agent-plans/ECONOMY_API_PLAN.md first — locked decisions in §2, rejected
 alternatives in §3, architecture in §4, per-phase detail in §6, what Phase 8 did
 and did not prove in §10a, and the progress log in §9.
@@ -996,7 +994,7 @@ to re-open one, read the answer first; it says why.
 
 Rules for this work:
 - Do not re-litigate anything in §2 (locked decisions) or §3 (rejected
-  alternatives) without asking Alex first.
+  alternatives) without asking the maintainer first.
 - Tick checkboxes in the plan as you complete them and append a row to the §9
   progress log at the end of each session.
 - Match the existing code conventions: SumConfig's declaration triplets, the

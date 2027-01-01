@@ -36,8 +36,8 @@ Run each new playtest session against the latest `main`:
 - [ ] F3 confirms `sum` in the loaded mods list
 
 JDK path varies by OS — the `JAVA_HOME` examples assume Azul Zulu 17 installed
-to the IntelliJ-managed `.jdks/azul-17.0.18` directory. Real path lives in
-project memory; never commit it.
+to the IntelliJ-managed `.jdks/azul-17.0.18` directory. Never commit a real
+home path, user name or e-mail address: this repo is public.
 
 ---
 
@@ -45,12 +45,12 @@ project memory; never commit it.
 
 ### 1.1 Working directory
 
-`E:\gitRepos\uia-server-utility-mod` (Windows). 1.12.2 Forge, mod ID `sum`,
+The repository root. 1.12.2 Forge, mod ID `sum`,
 package `com.micatechnologies.minecraft.sum`. Version comes from git tags
 (`YYYY.MM.DD` for releases).
 
-Separate-repo gotcha: weather/snow features go in `E:\gitRepos\LDW2` (LDW2 /
-Weather 2 Remastered fork) — NOT this repo.
+Separate-repo gotcha: weather/snow features go in the LDW2
+repo (Weather 2 Remastered fork) — NOT this repo.
 
 ### 1.2 Sub-packages and what's in each
 
@@ -107,6 +107,7 @@ Weather 2 Remastered fork) — NOT this repo.
 | `bills_display` | `BlockBillsDisplay` + TE + TESR | Decorative bills tray with rotating-sheet render |
 | `auto_dropper` | `BlockAutoDropper` + TE | Drops items on cadence unless redstone-powered |
 | `desk_phone` | `BlockDeskPhone` + TE | Shared phone with chunk-derived number |
+| `celebration_firework` | `BlockCelebrationFirework` | Op-only launcher: holidays, redstone pulse, Firework Remote |
 
 ### 1.4 Items (all `sum:` prefix)
 
@@ -117,6 +118,7 @@ Weather 2 Remastered fork) — NOT this repo.
 | `phone` | `ItemAccountAccess` instance — NBT-binds to first right-clicker; right-click again opens phone GUI |
 | `debit_card` | `ItemAccountAccess` instance — same bind pattern; right-click opens `GuiSumAtm` directly |
 | `roamer_spawn_egg` | `ItemRoamerSpawnEgg` |
+| `firework_remote` | `ItemFireworkRemote` — op-only; sneak+right-click links launchers, right-click opens `GuiFireworkRemote` |
 | `business_card` | Personalized contact card (right-click air to set; right-click player to give) |
 | `plot_wand` | `ItemPlotWand` — sneak+right-click = corner A, right-click = corner B |
 
@@ -137,7 +139,9 @@ Weather 2 Remastered fork) — NOT this repo.
 | `/sum roamer role <set\|get> <target> [role-id]` | op | Roamer role (generic, bank_teller) |
 | `/sum favorites <list\|clear\|export\|importfile\|file>` | op | Creative-favorites debug |
 | `/sum econ <balance\|add\|set> [player] [amount]` | op | Admin balance manipulation |
-| `/sum vault <unlock\|setcode\|info\|disown> [code]` | mixed | Vault-door interactions (ray-trace targeted) |
+| `/sum vault <unlock\|setcode\|info\|disown> [code] [x y z]` | owner; unlock is open | Vault-door interactions (the door looked at; unlock also takes coordinates) |
+| `/sum celebrate <holiday\|upcoming\|stop>` | op | Run a holiday now, list what is coming, stop all shows |
+| `/spawn` `/home` `/tpa` `/tpahere` `/back` `/kit` `/mail` `/r`; `/warp` `/setspawn` | `essentials.access` | Everyday commands; absent while ForgeEssentials is installed |
 | `/sum migrate-economy [verify]` | op | EconomyInc → SUM player-data migration |
 | `/sum job <post\|list\|clear-mine> ...` | anyone | Job board (server-wide) |
 | `/sum plots <create\|delete\|list\|info\|buy\|sell\|trust\|untrust\|transfer\|gui> ...` | mixed | Plots (create/delete are op) |
@@ -169,8 +173,15 @@ Weather 2 Remastered fork) — NOT this repo.
 | 16 | `PacketPlotAction` | C→S |
 | 17 | `PacketSyncServerConfig` | S→C |
 | 18 | `PacketOpenJobBoard` | S→C |
+| 19 | `PacketOpenPictureFrame` | S→C |
+| 20 | `PacketPictureFrameUpdate` | C→S |
+| 21 | `PacketOpenJailControl` | S→C |
+| 22 | `PacketJailControlAction` | C→S |
+| 23 | `PacketFireworkShells` | S→C |
+| 24 | `PacketOpenFireworkRemote` | S→C |
+| 25 | `PacketFireworkRemoteAction` | C→S |
 
-Next free slot: **19**. Update `SumNetwork.java` AND this table when claiming.
+Next free slot: **26**. Update `SumNetwork.java` AND this table when claiming.
 
 ### 1.7 SumGuiHandler IDs
 
@@ -257,7 +268,7 @@ GUI is per-login — re-login to see changes there.
 
 ## 2. Locked design decisions
 
-These were settled with Alex; don't re-litigate without an explicit ask.
+These were settled with the maintainer; don't re-litigate without an explicit ask.
 Each line is one decision + brief why.
 
 ### Public economy API (`.api`, added 2026-08-09)
@@ -553,7 +564,7 @@ No re-test needed unless touching the relevant files.
 | C6 Bill changer — bundle 64 → packet, unbundle | ✅ | Pre-2026-05-08 |
 | C7 Bills in vanilla chest loot drops | 🧪 invariant locked / ☐ in-game | Weighting + $200/$500-excluded proven by `BillsLootInjectorTest`; world-gen path still untested — see 4.5 |
 | C8 Bills display — TESR + insert/take | ✅ | Pre-2026-05-08 |
-| C9 `/sum migrate-economy` end-to-end | ⏳ deferred | Run on Alex's server when convenient |
+| C9 `/sum migrate-economy` end-to-end | ⏳ deferred | Run on the live server when convenient |
 
 ### 4.4 Section D — Plots (D1–D6, **all need in-game testing**)
 
@@ -916,7 +927,7 @@ priority but worth catching when in the area:
 
 ### 4.11 — 2026-06-07 session features (AFK, `/pay`, phone Pay app, job escrow)
 
-Shipped on branch `dev/ogh`:
+Shipped in these commits:
 
 | Commit | Feature |
 |--------|---------|
