@@ -50,7 +50,7 @@ public final class EssentialsConfig {
                 + "leaves that command alone and says so in the log.");
         importForgeEssentials = config.getBoolean("importForgeEssentials", CATEGORY, true,
             "If this world has ForgeEssentials data but ForgeEssentials is no longer installed, bring its spawn, "
-                + "warps, homes, kits, mail and teleport settings over, once.");
+                + "warps, homes, kits, mail, teleport settings, groups and building rights over, once.");
         backOnDeath = config.getBoolean("backOnDeath", CATEGORY, true, "Let /back return to where you died.");
         warmupSeconds = config.getInt("teleportWarmupSeconds", CATEGORY, 3, 0, 300,
             "How long to stand still before a teleport. Operators never wait.");
@@ -103,7 +103,7 @@ public final class EssentialsConfig {
 
     static boolean isReplaceOtherMods() { return replaceOtherMods; }
 
-    static boolean isImportForgeEssentials() { return importForgeEssentials; }
+    public static boolean isImportForgeEssentials() { return importForgeEssentials; }
 
     static boolean isBackOnDeath() { return backOnDeath; }
 

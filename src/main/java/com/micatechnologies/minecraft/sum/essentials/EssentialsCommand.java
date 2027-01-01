@@ -61,7 +61,7 @@ final class EssentialsCommand extends CommandBase {
 
     @Override
     public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
-        return who() == Access.EVERYONE || who() == Access.OPS && isOp(sender);
+        return who() == Access.EVERYONE || who() == Access.OPS && (isOp(sender) || sender.canUseCommand(2, name));
     }
 
     @Override

@@ -65,11 +65,13 @@ import org.apache.logging.log4j.Logger;
 // is constructed only by SumClientProxy. On clients it is still guaranteed present, because
 // SUM embeds OneConfig's stage0 bootstrap and cascades it via SumOneConfigTweaker — so the
 // hard requirement bought us nothing there either, while breaking servers outright.
+// FTB Utilities and WorldEdit go first because both have a say in permissions that SUM's groups
+// take precedence over.
 // LDIC is soft too and client-only: SUM loads after it when it is there, so LDIC's HUD layout and
 // API are set up first, and runs the same without it (servers, clients without LDIC).
 @Mod(modid = SumConstants.MOD_NAMESPACE, version = SumConstants.MOD_VERSION, name = SumConstants.MOD_NAME,
      acceptedMinecraftVersions = "[1.12.2]",
-     dependencies = "after:oneconfig;after:csm;after:ldic")
+     dependencies = "after:oneconfig;after:csm;after:ldic;after:ftbutilities;after:worldedit")
 public class Sum {
 
     public static final Logger LOGGER = LogManager.getLogger(SumConstants.MOD_NAMESPACE);
@@ -100,6 +102,9 @@ public class Sum {
         MinecraftForge.EVENT_BUS.register(new BorderHandler());
         MinecraftForge.EVENT_BUS.register(new AfkTracker());
         MinecraftForge.EVENT_BUS.register(new JailEventHandler());
+        com.micatechnologies.minecraft.sum.permissions.Permissions.preInit();
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.permissions.Permissions());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.permissions.ProtectionHandler());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.EssentialsEvents());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.celebrate.CelebrationService());
         MinecraftForge.EVENT_BUS.register(
@@ -203,6 +208,8 @@ public class Sum {
     /** After every mod's FMLServerStartingEvent, so the everyday commands can see who else has them. */
     @EventHandler
     public void serverStarted(net.minecraftforge.fml.common.event.FMLServerStartedEvent event) {
+        com.micatechnologies.minecraft.sum.permissions.Permissions.start(
+            net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
         com.micatechnologies.minecraft.sum.essentials.EssentialsCommands.start(
             net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
     }
@@ -224,6 +231,7 @@ public class Sum {
     public void serverStopped(FMLServerStoppedEvent event) {
         com.micatechnologies.minecraft.sum.celebrate.CelebrationService.clear();
         com.micatechnologies.minecraft.sum.essentials.EssentialsCommands.clear();
+        com.micatechnologies.minecraft.sum.permissions.Permissions.clear();
         // Close the economy API before tearing the backend down, so an integrating mod cannot be
         // handed a handle onto a half-stopped economy during shutdown.
         com.micatechnologies.minecraft.sum.economy.apiimpl.EconomyApiRegistry.uninstall();
