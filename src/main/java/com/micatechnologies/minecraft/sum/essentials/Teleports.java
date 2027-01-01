@@ -76,6 +76,11 @@ final class Teleports {
         }
     }
 
+    /** At once, for a player someone else moves. */
+    static void now(EntityPlayerMP player, Spot to, String arrival) {
+        finish(player, new Pending(Spot.of(player), () -> to, arrival, 0));
+    }
+
     static void tick(MinecraftServer server) {
         if (PENDING.isEmpty()) return;
         // Finishing one fires events that other mods may answer with another teleport.

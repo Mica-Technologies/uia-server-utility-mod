@@ -79,6 +79,7 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `.celebrate` | Holiday calendar, greetings, Celebration Firework block, Firework Remote, client-drawn fireworks |
 | `.essentials` | /spawn, /home, /warp, /tpa, /back, /kit, /mail, /r and the one-time ForgeEssentials import. Also chat (`ChatEvents`, `ChatCommands`, `ChatConfig`, `WordFilter`) |
 | `.permissions` | Groups and members (`PermissionStore`, `<world>/sum/permissions.json`), `Permissions` facade, `/perm`, `ProtectionHandler`, Forge `PermissionAPI` handler, WorldEdit link, ForgeEssentials group import |
+| `.nbtedit` | `/nbtedit`: `NbtEdit` keeps what each player is editing and puts it back, `GuiNbtEdit` is the tree screen, `NbtText` reads and writes values |
 | `.phone` | Phone item + GUI shell (incl. the "Pay" app, personal phones only), desk phone TE, phone cloud (notes/contacts/messages saved-data), area-code allocation |
 | `.plots` | Plot data + saved-data + chunk index + wand + protection events + `/sum plots gui` browser |
 | `.pocket` | Pocket inventory (3-slot capability + GUI), `PocketHud` (favorites preview), `SumOneConfig` root config |
@@ -144,6 +145,8 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `/sum celebrate <holiday\|upcoming\|stop>` | op | Run a holiday now, list what is coming, stop all shows |
 | `/spawn` `/home` `/tpa` `/tpahere` `/back` `/kit` `/mail` `/r`; `/warp` `/setspawn` | `essentials.access` | Everyday commands; absent while ForgeEssentials is installed |
 | `/rules`; `/nick` `/announce` `/mute` `/unmute` `/tempban` | `essentials.access` | Chat and moderation; same rules as the everyday commands |
+| `/ping` `/afk` `/seen` `/bed` `/modlist` `/leaderboard` | `essentials.access` (everyone) | Small player commands |
+| `/fly` `/god` `/vanish` `/heal` `/burn` `/gm` `/speed` `/top` `/jump` `/tppos` `/tphere` `/tpl` `/repair` `/rename` `/craft` `/enderchest` `/invsee` `/uuid` `/nbtedit` | `essentials.access` (operators) | Admin commands. Using one on somebody else needs an operator even if it is open to everyone |
 | `/perm <groups\|group\|user\|check\|reload>` | op, or `command.perm` | Groups, members and permissions; absent while ForgeEssentials is installed |
 | `/sum migrate-economy [verify]` | op | EconomyInc → SUM player-data migration |
 | `/sum job <post\|list\|clear-mine> ...` | anyone | Job board (server-wide) |
@@ -183,8 +186,9 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | 23 | `PacketFireworkShells` | S→C |
 | 24 | `PacketOpenFireworkRemote` | S→C |
 | 25 | `PacketFireworkRemoteAction` | C→S |
+| 26 | `PacketNbtEdit` | both ways: opens the `/nbtedit` screen, and carries the edited data back |
 
-Next free slot: **26**. Update `SumNetwork.java` AND this table when claiming.
+Next free slot: **27**. Update `SumNetwork.java` AND this table when claiming.
 
 ### 1.7 SumGuiHandler IDs
 
@@ -432,6 +436,7 @@ area, double-check it doesn't undo one of these.
 | `f1dc77c` | Mixin config not loading in dev | MixinBooter only auto-discovers configs via jar MANIFEST attributes. Dev launches had no manifest. Fix: `SumCoreMod` IFMLLoadingPlugin + `coreModClass` in `buildscript.properties` |
 | `f1dc77c` | Favorites HUD icons overflowed at small style scales (Realistic Game HUD 0.4×) | `renderItemAndEffectIntoGUI` always paints 16×16; wrapped with `GlStateManager.scale` to size to the slot frame |
 | `a594a2e` | Job board showed no listings on a dedicated server | GUI read `JobBoardSavedData` client-side, which is empty off the integrated server. Replaced the `openGui` path (GUI id 7, now retired) with `PacketOpenJobBoard` (slot 18) pushing a server-built snapshot |
+| `554c7bc` | Single-player crashed on the first tick of any world | `UserList.isEmpty()` only exists on a dedicated server. Bot tests against a server cannot catch this kind of call, so start a single-player world too |
 
 ### Brittle areas to be careful in
 

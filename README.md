@@ -60,6 +60,11 @@ The UIA SUM (Server Utility Mod) is a server-specific mod developed for and inte
 - While ForgeEssentials is installed SUM leaves all of them to it. Take ForgeEssentials out and, on the next start, SUM brings that world's spawn, warps, homes, personal warps, kits, mail and teleport settings over, once, without changing its files. Groups and building rights come over too (see below); wallets, extra worlds and portals do not yet.
 - A command another mod already provides (FTB Utilities, for one) is left to that mod unless `essentials.replaceOtherMods` is on. Importing from ForgeEssentials turns it on.
 
+### Admin commands
+- For players: `/ping`, `/afk`, `/seen`, `/bed`, `/modlist` and `/leaderboard` (play time, distance, deaths and more, from the game's own statistics).
+- For operators: `/fly`, `/god`, `/vanish`, `/heal`, `/burn`, `/gm`, `/speed`, `/top`, `/jump`, `/tppos`, `/tphere`, `/repair`, `/rename`, `/craft`, `/enderchest`, `/invsee`, `/uuid`, and `/tpl` to go where a player logged out. `essentials.access` or a group permission such as `command.fly` opens one to others; using it on somebody else still takes an operator.
+- `/nbtedit` shows the data of the item in hand, or of the block or entity in front of you, as a tree to edit. Players can't be edited.
+
 ### Groups and building rights
 - Groups of players with a priority, a prefix and permissions, managed in game with `/perm` and kept with the world in `sum/permissions.json`. `guests` are players in no other group, `ops` are the operators, and `everyone` is everyone. Until you set something, nothing changes.
 - Permissions cover commands (`command.give`), WorldEdit (`worldedit.*`) and any mod that asks Forge. `*` stands for everything below a point, a player's own entries beat their groups', and `/perm check <player> <permission>` says which entry decides.

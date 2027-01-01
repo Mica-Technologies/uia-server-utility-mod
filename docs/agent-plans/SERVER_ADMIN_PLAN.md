@@ -25,8 +25,9 @@ Everything stands down while `forgeessentials` is loaded.
       protection, explosion and fire rules, WorldEdit link, import.
 - [x] **2. Chat and moderation**: prefixes, nicknames, welcome and login messages, announcements,
       word filter, `/mute`, `/tempban`, `/rules`.
-- [ ] **3. Admin commands**: `/gamemode` shortcuts, `/fly`, `/god`, `/heal`, `/invsee`, `/repair`,
-      `/tp` helpers, `/ping`, `/tpl`, `/nbtedit`, `/leaderboard`, `/seen` and the like.
+- [x] **3. Admin commands**: `/gamemode` shortcuts, `/fly`, `/god`, `/heal`, `/invsee`, `/repair`,
+      `/tp` helpers, `/ping`, `/tpl`, `/nbtedit`, `/leaderboard`, `/seen` and the like. No `/butcher`: WorldEdit has
+      one, and both would answer.
 - [ ] **4. Worlds and extras**: `/sum world`, graves, starting balance, death toll, wallet import,
       signs, tickets.
 

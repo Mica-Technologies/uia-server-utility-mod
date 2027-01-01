@@ -130,6 +130,17 @@ public final class AfkTracker {
         state.snapshot(player, System.currentTimeMillis());
     }
 
+    /** Marks a player AFK at their own word, until they next do something. False if tracking is off. */
+    public static boolean goAfk(EntityPlayerMP player) {
+        if (!SumConfig.isAfkEnabled()) {
+            return false;
+        }
+        State state = STATES.computeIfAbsent(player.getUniqueID(), id -> new State(player, System.currentTimeMillis()));
+        state.snapshot(player, System.currentTimeMillis());
+        setAfk(player, state, true);
+        return true;
+    }
+
     public static boolean isAfk(EntityPlayer player) {
         if (player == null) {
             return false;

@@ -200,6 +200,12 @@ final class ForgeEssentialsImport {
         Map<String, Access> access = new LinkedHashMap<>();
         access.put("nick", who(permissions, "fe.chat.nickname", true));
         access.put("rules", who(permissions, "fe.commands.rules", true));
+        for (String command : new String[] {"ping", "afk", "seen", "modlist"}) {
+            access.put(command, who(permissions, "fe.commands." + command, true));
+        }
+        access.put("bed", who(permissions, "fe.teleport.bed", true));
+        access.put("top", who(permissions, "fe.teleport.top", false));
+        access.put("tppos", who(permissions, "fe.teleport.tppos", false));
         EssentialsConfig.adoptAccess(access);
         Map<String, Object> chat = chatSettings(new File(configDir, "Chat.cfg"), new File(configDir, "rules.txt"));
         if (chat.isEmpty()) return;

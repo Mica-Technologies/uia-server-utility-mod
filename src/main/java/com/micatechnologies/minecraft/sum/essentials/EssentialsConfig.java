@@ -19,10 +19,12 @@ public final class EssentialsConfig {
 
     static {
         for (String command : new String[] {"spawn", "home", "warp", "tpa", "tpahere", "back", "kit", "mail", "reply",
-            "rules"}) {
+            "rules", "ping", "afk", "seen", "leaderboard", "modlist", "bed"}) {
             DEFAULTS.put(command, Access.EVERYONE);
         }
-        for (String command : new String[] {"setspawn", "nick", "announce", "mute", "tempban"}) {
+        for (String command : new String[] {"setspawn", "nick", "announce", "mute", "tempban", "uuid", "top",
+            "jump", "tppos", "tphere", "tpl", "fly", "god", "vanish", "heal", "burn", "gm", "speed", "repair", "rename",
+            "craft", "enderchest", "invsee", "nbtedit"}) {
             DEFAULTS.put(command, Access.OPS);
         }
     }
@@ -44,7 +46,7 @@ public final class EssentialsConfig {
     public static void load(Configuration configuration) {
         config = configuration;
         config.setCategoryComment(CATEGORY, "Everyday commands: /spawn, /home, /warp, /tpa, /back, /kit, /mail, "
-            + "/r, /rules, and for operators /nick, /announce, /mute and /tempban. SUM leaves all of them to ForgeEssentials while that is installed.");
+            + "/rules and the like, and commands for operators. 'access' below lists them all. SUM leaves all of them to ForgeEssentials while that is installed.");
         config.setCategoryComment(CATEGORY_ACCESS, "Who may use each command: everyone, ops or off. Setting or "
             + "deleting a warp or kit always needs an operator. Turning a command on again needs a restart.");
         enabled = config.getBoolean("enabled", CATEGORY, true, "Provide the everyday commands.");

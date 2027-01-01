@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 /** What the everyday commands need to notice: deaths, joins, leaves, private messages and time passing. */
 public class EssentialsEvents {
 
-    private static boolean active() {
+    static boolean active() {
         return EssentialsConfig.isEnabled() && !Loader.isModLoaded("forgeessentials");
     }
 
