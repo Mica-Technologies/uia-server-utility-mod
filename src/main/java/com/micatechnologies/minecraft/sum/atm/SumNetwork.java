@@ -97,6 +97,13 @@ public final class SumNetwork {
         CHANNEL.registerMessage(
             com.micatechnologies.minecraft.sum.celebrate.PacketFireworkRemoteAction.Handler.class,
             com.micatechnologies.minecraft.sum.celebrate.PacketFireworkRemoteAction.class, 25, Side.SERVER);
+        // One slot for both ways: a packet class can only have one.
+        CHANNEL.registerMessage(
+            com.micatechnologies.minecraft.sum.nbtedit.PacketNbtEdit.Open.class,
+            com.micatechnologies.minecraft.sum.nbtedit.PacketNbtEdit.class, 26, Side.CLIENT);
+        CHANNEL.registerMessage(
+            com.micatechnologies.minecraft.sum.nbtedit.PacketNbtEdit.Save.class,
+            com.micatechnologies.minecraft.sum.nbtedit.PacketNbtEdit.class, 26, Side.SERVER);
         initialized = true;
     }
 }

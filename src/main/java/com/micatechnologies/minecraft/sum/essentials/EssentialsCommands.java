@@ -65,6 +65,7 @@ public final class EssentialsCommands {
         CommandHandler handler = (CommandHandler) server.getCommandManager();
         List<EssentialsCommand> commands = new ArrayList<>(all());
         commands.addAll(ChatCommands.all());
+        commands.addAll(AdminCommands.all());
         for (EssentialsCommand command : commands) {
             if (command.who() == Access.OFF) continue;
             ICommand other = handler.getCommands().get(command.getName());
@@ -83,6 +84,9 @@ public final class EssentialsCommands {
         LAST_CONTACT.clear();
         Teleports.clear();
         ChatEvents.clear();
+        Vanish.clear();
+        Leaderboard.clear();
+        com.micatechnologies.minecraft.sum.nbtedit.NbtEdit.clear();
     }
 
     static void rememberContact(EntityPlayerMP from, EntityPlayerMP to) {

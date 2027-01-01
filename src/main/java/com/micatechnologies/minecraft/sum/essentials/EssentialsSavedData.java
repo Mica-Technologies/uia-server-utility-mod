@@ -45,6 +45,8 @@ public class EssentialsSavedData extends WorldSavedData {
         String muteReason = "";
         /** With section signs for colors, or empty. */
         String nick = "";
+        boolean fly;
+        boolean god;
         /** Where /back goes, or null. */
         @Nullable
         Spot back;
@@ -123,6 +125,8 @@ public class EssentialsSavedData extends WorldSavedData {
             record.mutedUntil = tag.getLong("MutedUntil");
             record.muteReason = tag.getString("MuteReason");
             record.nick = tag.getString("Nick");
+            record.fly = tag.getBoolean("Fly");
+            record.god = tag.getBoolean("God");
             NBTTagCompound ready = tag.getCompoundTag("KitReadyAt");
             for (String name : ready.getKeySet()) {
                 record.kitReadyAt.put(name, ready.getLong(name));
@@ -155,6 +159,8 @@ public class EssentialsSavedData extends WorldSavedData {
                 tag.setLong("MutedUntil", record.mutedUntil);
                 tag.setString("MuteReason", record.muteReason);
             }
+            if (record.fly) tag.setBoolean("Fly", true);
+            if (record.god) tag.setBoolean("God", true);
             if (!record.nick.isEmpty()) tag.setString("Nick", record.nick);
             NBTTagCompound ready = new NBTTagCompound();
             record.kitReadyAt.forEach(ready::setLong);
