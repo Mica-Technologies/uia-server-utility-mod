@@ -83,8 +83,8 @@ final class ForgeEssentialsImport {
         adoptSettings(permissions == null ? new JsonObject() : permissions, config);
         data.setImported();
         Sum.LOGGER.info("[essentials] import finished. It will not run again for this world, and the ForgeEssentials "
-            + "files were not changed. Its other data (permission groups, wallets, protection, worlds and portals) "
-            + "has no counterpart here and was left alone.");
+            + "files were not changed. Groups and building rights are brought over "
+            + "separately. Wallets, worlds and portals were left alone.");
     }
 
     void importData() {

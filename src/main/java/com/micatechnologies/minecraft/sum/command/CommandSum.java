@@ -1368,7 +1368,7 @@ public class CommandSum extends CommandBase {
         BlockPos b = ItemPlotWand.getCornerB(wand);
         if (a == null || b == null) {
             sendMessage(sender, TextFormatting.RED,
-                "Set both corners with the wand first (left-click + right-click two blocks).");
+                "Set both corners with the wand first (sneak + right-click one block, right-click the other).");
             return;
         }
         int dim = ItemPlotWand.getDimensionId(wand, player.dimension);

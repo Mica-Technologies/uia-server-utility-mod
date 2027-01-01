@@ -57,8 +57,14 @@ The UIA SUM (Server Utility Mod) is a server-specific mod developed for and inte
 ### Everyday commands
 
 - `/spawn`, `/home`, `/warp`, `/tpa`, `/tpahere`, `/back`, `/kit`, `/mail` and `/r`, with a warm-up and cooldown on teleports. `essentials.access` sets each to everyone, ops or off.
-- While ForgeEssentials is installed SUM leaves all of them to it. Take ForgeEssentials out and, on the next start, SUM brings that world's spawn, warps, homes, personal warps, kits, mail and teleport settings over, once, without changing its files. Permission groups, wallets, protection, extra worlds and portals are not brought over.
+- While ForgeEssentials is installed SUM leaves all of them to it. Take ForgeEssentials out and, on the next start, SUM brings that world's spawn, warps, homes, personal warps, kits, mail and teleport settings over, once, without changing its files. Groups and building rights come over too (see below); wallets, extra worlds and portals do not yet.
 - A command another mod already provides (FTB Utilities, for one) is left to that mod unless `essentials.replaceOtherMods` is on. Importing from ForgeEssentials turns it on.
+
+### Groups and building rights
+- Groups of players with a priority, a prefix and permissions, managed in game with `/perm` and kept with the world in `sum/permissions.json`. `guests` are players in no other group, `ops` are the operators, and `everyone` is everyone. Until you set something, nothing changes.
+- Permissions cover commands (`command.give`), WorldEdit (`worldedit.*`) and any mod that asks Forge. `*` stands for everything below a point, a player's own entries beat their groups', and `/perm check <player> <permission>` says which entry decides.
+- Building rights: `/perm group guests deny sum.protect.break` and `sum.protect.place` keep newcomers from building. `sum.protect.interact.minecraft.chest` and the like cover single blocks, and `sum.protect.explosion` what explosions may break. Plot owners can always build on their own plot.
+- If ForgeEssentials was there before, its groups, members, prefixes and building rights are brought over once. While it is installed SUM leaves all of this to it.
 
 ### Jail
 
