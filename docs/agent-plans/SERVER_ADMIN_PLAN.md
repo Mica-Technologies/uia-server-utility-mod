@@ -28,7 +28,7 @@ Everything stands down while `forgeessentials` is loaded.
 - [x] **3. Admin commands**: `/gamemode` shortcuts, `/fly`, `/god`, `/heal`, `/invsee`, `/repair`,
       `/tp` helpers, `/ping`, `/tpl`, `/nbtedit`, `/leaderboard`, `/seen` and the like. No `/butcher`: WorldEdit has
       one, and both would answer.
-- [ ] **4. Worlds and extras**: `/sum world`, graves, starting balance, death toll, wallet import,
+- [x] **4. Worlds and extras**: `/sum world`, graves, starting balance, death toll, wallet import,
       signs, tickets.
 
 ## How permissions resolve

@@ -1,8 +1,11 @@
 package com.micatechnologies.minecraft.sum.permissions;
 
+import com.micatechnologies.minecraft.sum.essentials.Signs;
+import com.micatechnologies.minecraft.sum.graves.BlockGrave;
 import com.micatechnologies.minecraft.sum.plots.SumPlot;
 import com.micatechnologies.minecraft.sum.plots.SumPlotsWorldSavedData;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityHanging;
 import net.minecraft.entity.item.EntityArmorStand;
@@ -79,6 +82,8 @@ public class ProtectionHandler {
     public void onBlock(PlayerInteractEvent.RightClickBlock event) {
         EntityPlayer player = event.getEntityPlayer();
         BlockPos pos = event.getPos();
+        // A grave knows whose it is, and a command sign runs what the clicker may run anyway.
+        if (event.getWorld().getBlockState(pos).getBlock() instanceof BlockGrave || Signs.isCommandSign(event.getWorld(), pos)) return;
         if (refused(player, pos, "interact", event.getWorld().getBlockState(pos).getBlock().getRegistryName())) {
             event.setUseBlock(Result.DENY);
             tell(player, "You can't use that.");
@@ -176,6 +181,15 @@ public class ProtectionHandler {
         if (player == null || player.world.isRemote) return false;
         String node = ROOT + kind + (id == null ? "" : "." + id.getNamespace() + "." + id.getPath());
         return !Permissions.mayInWorld(player, node) && !(pos != null && ownsPlotAt(player, pos));
+    }
+
+    /** For changing something without placing it: building rights and plots, as for a block placed there. */
+    public static boolean mayBuild(EntityPlayer player, BlockPos pos, Block block) {
+        if (refused(player, pos, "place", block.getRegistryName())) return false;
+        for (SumPlot plot : SumPlotsWorldSavedData.get(player.world).getPlotsContaining(pos)) {
+            if (!plot.canBuild(player) && !player.canUseCommand(2, "sum.plots.bypass")) return false;
+        }
+        return true;
     }
 
     private static boolean ownsPlotAt(EntityPlayer player, BlockPos pos) {

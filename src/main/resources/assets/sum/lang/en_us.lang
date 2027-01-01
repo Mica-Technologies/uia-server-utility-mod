@@ -34,6 +34,7 @@ sum.server_shop.title=Server Shop
 tile.sum.bill_changer.name=Bill Changer
 tile.sum.bills_display.name=Bills Display
 tile.sum.trash_can.name=Trash Can
+tile.sum.grave.name=Grave
 sum.trash.title=Trash
 tile.sum.storm_shelter_sign.name=Storm Shelter Sign
 tile.sum.picture_frame.name=Picture Frame

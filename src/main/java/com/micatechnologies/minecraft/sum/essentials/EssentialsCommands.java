@@ -66,6 +66,7 @@ public final class EssentialsCommands {
         List<EssentialsCommand> commands = new ArrayList<>(all());
         commands.addAll(ChatCommands.all());
         commands.addAll(AdminCommands.all());
+        commands.add(Tickets.command());
         for (EssentialsCommand command : commands) {
             if (command.who() == Access.OFF) continue;
             ICommand other = handler.getCommands().get(command.getName());
@@ -138,7 +139,10 @@ public final class EssentialsCommands {
 
     static Spot spawnSpot(MinecraftServer server) {
         Spot set = data(server).getSpawn();
-        if (set != null) return set;
+        return set != null ? set : overworldSpawn(server);
+    }
+
+    static Spot overworldSpawn(MinecraftServer server) {
         WorldServer world = server.getWorld(0);
         BlockPos pos = world.getTopSolidOrLiquidBlock(world.getSpawnPoint());
         return new Spot(0, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);

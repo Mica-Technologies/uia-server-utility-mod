@@ -77,9 +77,11 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `.mailbox` | Mailbox block + claim/deposit/inbox GUI |
 | `.mixin` | `SumCoreMod` (IFMLLoadingPlugin), `MixinWorldServer`, `MixinNetHandlerPlayServer`, `MixinEntityPlayerMP` (command permissions) |
 | `.celebrate` | Holiday calendar, greetings, Celebration Firework block, Firework Remote, client-drawn fireworks |
-| `.essentials` | /spawn, /home, /warp, /tpa, /back, /kit, /mail, /r and the one-time ForgeEssentials import. Also chat (`ChatEvents`, `ChatCommands`, `ChatConfig`, `WordFilter`) |
+| `.essentials` | /spawn, /home, /warp, /tpa, /back, /kit, /mail, /r and the one-time ForgeEssentials import. Also chat (`ChatEvents`, `ChatCommands`, `ChatConfig`, `WordFilter`), `Signs`, `Tickets` and `WalletEvents` (starting balance, death toll, imported wallets) |
 | `.permissions` | Groups and members (`PermissionStore`, `<world>/sum/permissions.json`), `Permissions` facade, `/perm`, `ProtectionHandler`, Forge `PermissionAPI` handler, WorldEdit link, ForgeEssentials group import |
 | `.nbtedit` | `/nbtedit`: `NbtEdit` keeps what each player is editing and puts it back, `GuiNbtEdit` is the tree screen, `NbtText` reads and writes values |
+| `.worlds` | `/sum world`: `Worlds` registers dimensions and tells clients, `WorldList` is `<world>/sum/worlds.json` and the ForgeEssentials worlds import, `SumWorldInfo` gives each its own seed and type |
+| `.graves` | `BlockGrave` + TE, `Graves` (death events, config) |
 | `.phone` | Phone item + GUI shell (incl. the "Pay" app, personal phones only), desk phone TE, phone cloud (notes/contacts/messages saved-data), area-code allocation |
 | `.plots` | Plot data + saved-data + chunk index + wand + protection events + `/sum plots gui` browser |
 | `.pocket` | Pocket inventory (3-slot capability + GUI), `PocketHud` (favorites preview), `SumOneConfig` root config |
@@ -104,6 +106,7 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `mailbox` | `BlockMailbox` + TE | Claim-on-first-rightclick; deposit-only for non-owners |
 | `job_board` | `BlockJobBoard` | Server-wide job listings; opens `GuiJobBoard` |
 | `trash_can` | `BlockTrashCan` | Ephemeral 9-slot inventory destroyed on close |
+| `grave` | `BlockGrave` + TE | Placed by dying, no item. Owner only until the protection ends; not breakable, pushable or explodable |
 | `storm_shelter_sign` | `BlockStormShelterSign` + TE | Wall-mounted plaque; registers position with `RoamerShelterCache` |
 | `bill_changer` | `BlockBillChanger` + TE | Bundle 64 bills → packet; unbundle packet → 64 bills |
 | `bills_display` | `BlockBillsDisplay` + TE + TESR | Decorative bills tray with rotating-sheet render |
@@ -143,6 +146,8 @@ repo (Weather 2 Remastered fork) — NOT this repo.
 | `/sum econ <balance\|add\|set> [player] [amount]` | op | Admin balance manipulation |
 | `/sum vault <unlock\|setcode\|info\|disown> [code] [x y z]` | owner; unlock is open | Vault-door interactions (the door looked at; unlock also takes coordinates) |
 | `/sum celebrate <holiday\|upcoming\|stop>` | op | Run a holiday now, list what is coming, stop all shows |
+| `/sum world <list\|visit\|create\|spawn\|delete>` | op, or `sum.world.teleport` / `sum.world.manage` | Extra worlds; delete moves the files to `sum/deleted_worlds` |
+| `/ticket <new\|list\|view\|tp\|close>` | `essentials.access` (everyone); all tickets need `sum.tickets` | Requests for help |
 | `/spawn` `/home` `/tpa` `/tpahere` `/back` `/kit` `/mail` `/r`; `/warp` `/setspawn` | `essentials.access` | Everyday commands; absent while ForgeEssentials is installed |
 | `/rules`; `/nick` `/announce` `/mute` `/unmute` `/tempban` | `essentials.access` | Chat and moderation; same rules as the everyday commands |
 | `/ping` `/afk` `/seen` `/bed` `/modlist` `/leaderboard` | `essentials.access` (everyone) | Small player commands |
@@ -262,7 +267,8 @@ swap re-spaces rows without a second click.
 | `loyalty` | `enabled`, `milestones`, `sessionMilestones` (string list, `minutes=type:value`) |
 | `movement` | `toleranceEnabled`, `toleranceMultiplier` |
 | `celebrations` | `enabled`, `chatMessages`, `launcherShows`, `playerShows`, `awayShowSeconds`, `homeShowSeconds`, `timeZone`, `showTimes`, `custom`; `celebrations.holidays` has a switch per holiday |
-| `essentials` | `enabled`, `replaceOtherMods`, `importForgeEssentials`, `backOnDeath`, `teleportWarmupSeconds`, `teleportCooldownSeconds`, `tpaTimeoutSeconds`, `maxHomes`, `newPlayerKit`; `essentials.access` has everyone/ops/off per command |
+| `essentials` | `enabled`, `replaceOtherMods`, `importForgeEssentials`, `backOnDeath`, `teleportWarmupSeconds`, `teleportCooldownSeconds`, `tpaTimeoutSeconds`, `maxHomes`, `newPlayerKit`, `startingBalance`, `deathToll`, `ticketCategories`; `essentials.access` has everyone/ops/off per command, and for `signcolors`, `signedit`, `signcommands` |
+| `graves` | `enabled`, `protectedSeconds`, `experienceKept` |
 | `chat` | `enabled`, `format`, `loginMessages`, `firstJoinMessage`, `rules`, `mutedCommands`, `filteredWords`, `filterSymbol`, `filterDamage`, `announcementSeconds`, `announcementsShuffled`, `announcements` |
 | `permissions` | `enabled` (groups themselves are in the world, not here) |
 | `beaches` | `enabled`, `affectedBlocks`, `animatedFlooding`, `infiniteBucketWater`, `realisticErosion` |
@@ -436,7 +442,7 @@ area, double-check it doesn't undo one of these.
 | `f1dc77c` | Mixin config not loading in dev | MixinBooter only auto-discovers configs via jar MANIFEST attributes. Dev launches had no manifest. Fix: `SumCoreMod` IFMLLoadingPlugin + `coreModClass` in `buildscript.properties` |
 | `f1dc77c` | Favorites HUD icons overflowed at small style scales (Realistic Game HUD 0.4×) | `renderItemAndEffectIntoGUI` always paints 16×16; wrapped with `GlStateManager.scale` to size to the slot frame |
 | `a594a2e` | Job board showed no listings on a dedicated server | GUI read `JobBoardSavedData` client-side, which is empty off the integrated server. Replaced the `openGui` path (GUI id 7, now retired) with `PacketOpenJobBoard` (slot 18) pushing a server-built snapshot |
-| `554c7bc` | Single-player crashed on the first tick of any world | `UserList.isEmpty()` only exists on a dedicated server. Bot tests against a server cannot catch this kind of call, so start a single-player world too |
+| `554c7bc` | Single-player crashed on the first tick of any world | `UserList.isEmpty()` only exists on a dedicated server. Bot tests against a server cannot catch this kind of call, so start a single-player world too. `SideOnlyTest` now looks for them, and for the opposite (`WorldType.canBeCreated()` is client-only) |
 
 ### Brittle areas to be careful in
 
@@ -1223,13 +1229,10 @@ From the feature review at the start of the 2026-06-07 session. Numbering
 matches that discussion (the missing numbers shipped in that session or were
 dropped).
 
-### #2 — Death graves / item recovery
+### #2 — Death graves / item recovery — ✅ SHIPPED
 
-A `BlockGrave` tile entity holding the dead player's inventory + XP,
-owner-priority pickup, optional decay. Reuses the mailbox/safe-deposit TE+GUI
-patterns. Pair with a phone "Find my grave" coordinate ping (the coords +
-snapshot-sync plumbing already exists). Highest single frustration-reducer
-for a survival server.
+`.graves`, off by default. Still an idea: a phone "Find my grave" ping; for now
+the coordinates are in chat.
 
 ### #4 — Sleep-vote progress feedback — ✅ SHIPPED 2026-07-14
 

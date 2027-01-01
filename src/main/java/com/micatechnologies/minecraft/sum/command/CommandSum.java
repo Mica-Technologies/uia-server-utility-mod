@@ -65,7 +65,7 @@ public class CommandSum extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/sum <help|reloadconfig|addroamerblock|rmroamerblock|roamer|favorites|econ|vault|migrate-economy|job|plots|sealevel|beaches|celebrate>";
+        return "/sum <help|reloadconfig|addroamerblock|rmroamerblock|roamer|favorites|econ|vault|migrate-economy|job|plots|sealevel|beaches|celebrate|world>";
     }
 
     @Override
@@ -99,7 +99,7 @@ public class CommandSum extends CommandBase {
         // Open subcommands (any player): help, job, plots, vault. plots dispatches per-action perms
         // below; vault checks ownership per action, and unlocking with a code is for everyone.
         boolean isOpenSub = "help".equals(sub) || "job".equals(sub) || "plots".equals(sub)
-            || "vault".equals(sub);
+            || "vault".equals(sub) || "world".equals(sub);
         if (!isOpenSub && !requireOp(sender, sub)) {
             return;
         }
@@ -142,6 +142,9 @@ public class CommandSum extends CommandBase {
                 break;
             case "celebrate":
                 handleCelebrate(server, sender, args);
+                break;
+            case "world":
+                com.micatechnologies.minecraft.sum.worlds.WorldCommand.run(server, sender, args);
                 break;
             case "help":
                 handleHelp(sender, args);
@@ -1761,6 +1764,10 @@ public class CommandSum extends CommandBase {
             h("/sum celebrate <holiday>", "[op] Run a holiday's greeting and fireworks now."),
             h("/sum celebrate upcoming", "[op] List the holidays switched on for the next year."),
             h("/sum celebrate stop", "[op] Stop every running firework show."),
+            h("/sum world list | visit <name>", "See the extra worlds and go to one. Needs sum.world.teleport."),
+            h("/sum world create <name> [type] [seed]", "[op] Make an extra world: default, flat, void and so on."),
+            h("/sum world spawn", "[op] Visitors of this extra world arrive here."),
+            h("/sum world delete <name>", "[op] Close an extra world. Its files are kept aside."),
             h("/sum favorites list", "[op] List server-wide favorites file contents."),
             h("/sum favorites clear", "[op] Wipe the server-wide favorites file."),
             h("/sum favorites export", "[op] Print the favorites file path."),
@@ -1835,7 +1842,11 @@ public class CommandSum extends CommandBase {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args,
                 "help", "reloadconfig", "addroamerblock", "rmroamerblock", "roamer", "favorites", "econ", "vault",
-                "migrate-economy", "job", "plots", "celebrate");
+                "migrate-economy", "job", "plots", "celebrate", "world");
+        }
+        if (args.length > 1 && "world".equalsIgnoreCase(args[0])) {
+            return getListOfStringsMatchingLastWord(args,
+                com.micatechnologies.minecraft.sum.worlds.WorldCommand.complete(args));
         }
         if (args.length == 2 && "celebrate".equalsIgnoreCase(args[0])) {
             List<String> options = new java.util.ArrayList<>();

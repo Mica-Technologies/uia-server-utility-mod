@@ -19,12 +19,13 @@ public final class EssentialsConfig {
 
     static {
         for (String command : new String[] {"spawn", "home", "warp", "tpa", "tpahere", "back", "kit", "mail", "reply",
-            "rules", "ping", "afk", "seen", "leaderboard", "modlist", "bed"}) {
+            "rules", "ping", "afk", "seen", "leaderboard", "modlist", "bed", "ticket"}) {
             DEFAULTS.put(command, Access.EVERYONE);
         }
         for (String command : new String[] {"setspawn", "nick", "announce", "mute", "tempban", "uuid", "top",
             "jump", "tppos", "tphere", "tpl", "fly", "god", "vanish", "heal", "burn", "gm", "speed", "repair", "rename",
-            "craft", "enderchest", "invsee", "nbtedit"}) {
+            "craft", "enderchest", "invsee", "nbtedit",
+            "signcolors", "signedit", "signcommands"}) {
             DEFAULTS.put(command, Access.OPS);
         }
     }
@@ -48,7 +49,9 @@ public final class EssentialsConfig {
         config.setCategoryComment(CATEGORY, "Everyday commands: /spawn, /home, /warp, /tpa, /back, /kit, /mail, "
             + "/rules and the like, and commands for operators. 'access' below lists them all. SUM leaves all of them to ForgeEssentials while that is installed.");
         config.setCategoryComment(CATEGORY_ACCESS, "Who may use each command: everyone, ops or off. Setting or "
-            + "deleting a warp or kit always needs an operator. Turning a command on again needs a restart.");
+            + "deleting a warp or kit always needs an operator. Turning a command on again needs a restart. signcolors is "
+            + "for &c-style colors on signs, signedit for changing a sign by sneaking and clicking it with a sign in "
+            + "hand, and signcommands for writing signs with [command] on the first line.");
         enabled = config.getBoolean("enabled", CATEGORY, true, "Provide the everyday commands.");
         replaceOtherMods = config.getBoolean("replaceOtherMods", CATEGORY, false,
             "Take a command over even if another mod, such as FTB Utilities, already provides it. When false, SUM "
@@ -66,6 +69,8 @@ public final class EssentialsConfig {
         maxHomes = config.getInt("maxHomes", CATEGORY, 3, 1, 1000, "Homes per player. Operators have no limit.");
         newPlayerKit = key(config.getString("newPlayerKit", CATEGORY, "",
             "A kit to give players the first time they join. Empty for none."));
+        WalletEvents.load(config);
+        Tickets.load(config);
         DEFAULTS.forEach((command, fallback) -> {
             String value = config.getString(command, CATEGORY_ACCESS, lower(fallback), "everyone, ops or off");
             Access access = fallback;
