@@ -12,6 +12,26 @@ import org.junit.jupiter.api.Test;
  */
 class TileEntityVaultDoorTest {
 
+    private static TileEntityVaultDoor door(java.util.UUID owner, String code) {
+        net.minecraft.nbt.NBTTagCompound nbt = new net.minecraft.nbt.NBTTagCompound();
+        if (owner != null) nbt.setUniqueId("owner", owner);
+        TileEntityVaultDoor door = new TileEntityVaultDoor();
+        door.readFromNBT(nbt);
+        door.setPasscode(code);
+        return door;
+    }
+
+    @Test
+    void onlyDoorsWithTheSameOwnerAndPasscodeFormOneOpening() {
+        java.util.UUID owner = new java.util.UUID(1L, 2L);
+        TileEntityVaultDoor door = door(owner, "1234");
+        assertTrue(door.sameLock(door(owner, "1234")));
+        assertFalse(door.sameLock(door(owner, "9999")));
+        assertFalse(door.sameLock(door(new java.util.UUID(3L, 4L), "1234")),
+            "someone else's door on top must not open this one");
+        assertFalse(door(null, "").sameLock(door(null, "")), "unclaimed doors share nothing");
+    }
+
     @Test
     void correctPasscodeUnlocks() {
         TileEntityVaultDoor door = new TileEntityVaultDoor();
