@@ -646,6 +646,7 @@ public class SumConfig {
         roadRunnerSpeedBlocks = parseSpeedBlocks(speedBlockEntries);
 
         com.micatechnologies.minecraft.sum.celebrate.CelebrationConfig.load(config);
+        com.micatechnologies.minecraft.sum.essentials.EssentialsConfig.load(config);
 
         favoritesStarOverlay = config.getBoolean(
             FIELD_KEY_FAVORITES_STAR_OVERLAY, CATEGORY_FAVORITES,

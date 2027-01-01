@@ -100,6 +100,7 @@ public class Sum {
         MinecraftForge.EVENT_BUS.register(new BorderHandler());
         MinecraftForge.EVENT_BUS.register(new AfkTracker());
         MinecraftForge.EVENT_BUS.register(new JailEventHandler());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.essentials.EssentialsEvents());
         MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.celebrate.CelebrationService());
         MinecraftForge.EVENT_BUS.register(
             new com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker());
@@ -199,6 +200,13 @@ public class Sum {
         com.micatechnologies.minecraft.sum.economy.apiimpl.EconomyApiRegistry.install();
     }
 
+    /** After every mod's FMLServerStartingEvent, so the everyday commands can see who else has them. */
+    @EventHandler
+    public void serverStarted(net.minecraftforge.fml.common.event.FMLServerStartedEvent event) {
+        com.micatechnologies.minecraft.sum.essentials.EssentialsCommands.start(
+            net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance());
+    }
+
     /**
      * Drops the roamer subsystem's in-memory world state when the server stops.
      *
@@ -215,6 +223,7 @@ public class Sum {
     @EventHandler
     public void serverStopped(FMLServerStoppedEvent event) {
         com.micatechnologies.minecraft.sum.celebrate.CelebrationService.clear();
+        com.micatechnologies.minecraft.sum.essentials.EssentialsCommands.clear();
         // Close the economy API before tearing the backend down, so an integrating mod cannot be
         // handed a handle onto a half-stopped economy during shutdown.
         com.micatechnologies.minecraft.sum.economy.apiimpl.EconomyApiRegistry.uninstall();

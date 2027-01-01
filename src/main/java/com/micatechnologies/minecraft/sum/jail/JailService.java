@@ -1,16 +1,15 @@
 package com.micatechnologies.minecraft.sum.jail;
 
+import com.micatechnologies.minecraft.sum.PlayerMover;
 import com.micatechnologies.minecraft.sum.Sum;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ITeleporter;
 
 /**
  * Jailing, releasing and returning inmates to their cells. The commands and
@@ -88,38 +87,8 @@ public final class JailService {
 
     /** Moves a player to the cell's spawn point, across dimensions if need be. */
     public static void putInCell(EntityPlayerMP player, JailCell cell) {
-        if (player.isRiding()) {
-            player.dismountRidingEntity();
-        }
-        player.fallDistance = 0.0F;
-        if (player.dimension != cell.getDimensionId()) {
-            player.changeDimension(cell.getDimensionId(), new CellTeleporter(cell));
-        }
-        player.connection.setPlayerLocation(cell.getSpawnX(), cell.getSpawnY(), cell.getSpawnZ(),
+        PlayerMover.move(player, cell.getDimensionId(), cell.getSpawnX(), cell.getSpawnY(), cell.getSpawnZ(),
             cell.getSpawnYaw(), player.rotationPitch);
-        // A teleport keeps momentum, so a sprinting or flying inmate would coast straight back
-        // out of the cell before the next check. Stop them where they land.
-        player.motionX = 0.0;
-        player.motionY = 0.0;
-        player.motionZ = 0.0;
-        player.connection.sendPacket(new net.minecraft.network.play.server.SPacketEntityVelocity(player));
-    }
-
-    /** Places a player at a cell without building or searching for a portal. */
-    private static final class CellTeleporter implements ITeleporter {
-        private final JailCell cell;
-
-        CellTeleporter(JailCell cell) { this.cell = cell; }
-
-        @Override
-        public void placeEntity(World world, Entity entity, float yaw) {
-            entity.moveToBlockPosAndAngles(new net.minecraft.util.math.BlockPos(
-                cell.getSpawnX(), cell.getSpawnY(), cell.getSpawnZ()), cell.getSpawnYaw(),
-                entity.rotationPitch);
-        }
-
-        @Override
-        public boolean isVanilla() { return false; }
     }
 
     // --- Sentence durations ---

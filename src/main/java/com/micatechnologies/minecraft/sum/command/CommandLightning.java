@@ -37,7 +37,7 @@ public class CommandLightning extends CommandBase {
         return "lightning";
     }
 
-    // No "smite" alias: ForgeEssentials, which the Alto server runs, already owns /smite.
+    // No "smite" alias: ForgeEssentials owns /smite on servers that run it.
 
     @Override
     public String getUsage(ICommandSender sender) {
