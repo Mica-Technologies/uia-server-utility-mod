@@ -100,6 +100,7 @@ public class Sum {
         MinecraftForge.EVENT_BUS.register(new BorderHandler());
         MinecraftForge.EVENT_BUS.register(new AfkTracker());
         MinecraftForge.EVENT_BUS.register(new JailEventHandler());
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.celebrate.CelebrationService());
         MinecraftForge.EVENT_BUS.register(
             new com.micatechnologies.minecraft.sum.huds.snapshot.PlayerStatusTracker());
         MinecraftForge.EVENT_BUS.register(
@@ -213,6 +214,7 @@ public class Sum {
      */
     @EventHandler
     public void serverStopped(FMLServerStoppedEvent event) {
+        com.micatechnologies.minecraft.sum.celebrate.CelebrationService.clear();
         // Close the economy API before tearing the backend down, so an integrating mod cannot be
         // handed a handle onto a half-stopped economy during shutdown.
         com.micatechnologies.minecraft.sum.economy.apiimpl.EconomyApiRegistry.uninstall();

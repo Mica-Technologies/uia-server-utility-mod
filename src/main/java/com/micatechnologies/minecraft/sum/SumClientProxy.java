@@ -49,6 +49,7 @@ public class SumClientProxy implements SumProxy {
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
             TileEntityPictureFrame.class, new TESRPictureFrame());
         MinecraftForge.EVENT_BUS.register(PictureCache.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(new com.micatechnologies.minecraft.sum.celebrate.FireworkRenderer());
         FavoritesStore.setStorageFile(event.getModConfigurationDirectory());
         CreativeTabFavorites.INSTANCE = new CreativeTabFavorites();
         FavoritesClientHandler.registerKeybinds();

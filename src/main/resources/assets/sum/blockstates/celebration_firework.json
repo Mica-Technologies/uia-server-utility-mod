@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "sum:celebration_firework"
+    },
+    "powered=true": {
+      "model": "sum:celebration_firework"
+    }
+  }
+}
